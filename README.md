@@ -5,6 +5,9 @@
 
 Lightning-fast processing of financial documents.
 
+[Website](https://siffralabs.se/brill/) · [Docs](https://siffralabs.se/brill/docs/) ·
+[Download](https://github.com/SiffraLabs/brill/releases/latest)
+
 Reads every fact out of Inline XBRL (iXBRL) reports: annual reports filed in Sweden and the UK, ESEF filings from
 the EU, SEC filings from EDGAR. One static binary of about 1 MB, no dependencies, no taxonomy needed.
 
@@ -16,7 +19,116 @@ That run is Siffra Labs' archive of Swedish digital annual reports, 544,689 repo
 of CPU time for the same archive, told to skip the taxonomy so that it does the same job. On every report where the
 two have been compared, brill returns exactly the facts Arelle returns.
 
+One day of UK accounts from Companies House, 15,301 reports, takes brill half a second.
+[Crossfoot](https://crossfoot.dev) takes 28 seconds for the same file and uses 10 GB of memory where brill uses
+0.3 GB. The two return the same facts for every one of the 15,301 reports.
+
 ## Benchmark
+
+Two measurements, kept apart: one day of UK accounts read by brill, Crossfoot and Arelle, and the Swedish archive
+read by brill and Arelle.
+
+### One day of UK accounts: brill, Crossfoot and Arelle
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-day-dark.svg">
+  <img src="assets/bench-day-light.svg" alt="Time to read one day of UK accounts, 15,301 reports: brill on 24 threads 0.5 seconds, brill on one thread 4.2 seconds, Crossfoot 0.3.2 on one thread 28 seconds" width="660">
+</picture>
+
+All three do the same job here: read every fact out of the report. None of them loads the taxonomy.
+
+[Crossfoot](https://crossfoot.dev) and [Arelle](https://arelle.org) can also load the taxonomy and validate a report
+against it. brill cannot, and that work is not part of these numbers.
+
+The whole day file, `Accounts_Bulk_Data-2026-12-12.zip` from Companies House: 15,301 reports, 1,055,952 facts,
+127.5 MB. Each program reads it straight from the zip and writes the facts to a file.
+
+| Reader | Threads | Time | Peak&nbsp;memory | CPU&nbsp;time |
+|---|---|---|---|---|
+| brill&nbsp;0.3.0 | 24 | 0.48&nbsp;s | 303&nbsp;MB | 6.8&nbsp;s |
+| brill&nbsp;0.3.0 | 8 | 0.72&nbsp;s | 201&nbsp;MB | 4.7&nbsp;s |
+| brill&nbsp;0.3.0 | 1 | 4.24&nbsp;s | 141&nbsp;MB | 4.2&nbsp;s |
+| Crossfoot&nbsp;0.3.2 | 1 | 28.4&nbsp;s | 10.1&nbsp;GB | 28.4&nbsp;s |
+
+That is 31,900 reports a second for brill on 24 threads, 3,610 on one thread, and 538 for Crossfoot.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-memory-dark.svg">
+  <img src="assets/bench-memory-light.svg" alt="Peak memory reading one day of UK accounts, 15,301 reports: brill on 24 threads 303 MB, brill on one thread 141 MB, Crossfoot 0.3.2 on one thread 10.1 GB" width="660">
+</picture>
+
+Crossfoot works on one thread, so there are two comparisons. As each program runs out of the box, brill is 59 times
+faster. One thread against one thread, brill is 6.7 times faster.
+
+brill's peak memory is 303 MB on 24 threads and 141 MB on one; Crossfoot's is 10.1 GB.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-report-dark.svg">
+  <img src="assets/bench-report-light.svg" alt="Time per report on one thread, 150 reports from the same day: brill 0.29 ms, Crossfoot 0.3.2 0.85 ms, Arelle 2.49 56 ms" width="660">
+</picture>
+
+Arelle would need about 14 minutes for the whole day, so all three were measured on a random sample of 150 reports
+from it, one process and one thread each:
+
+| Reader | Per&nbsp;report | Peak&nbsp;memory | Time |
+|---|---|---|---|
+| brill&nbsp;0.3.0 | 0.29&nbsp;ms | 24&nbsp;MB | 0.04&nbsp;s |
+| Crossfoot&nbsp;0.3.2 | 0.85&nbsp;ms | 152&nbsp;MB | 0.13&nbsp;s |
+| Arelle&nbsp;2.49.0 | 56&nbsp;ms | 117&nbsp;MB | 8.3&nbsp;s |
+
+The commands, with Arelle run through its Python API with `skipDTS` set, which is `--skipDTS` on its command line:
+
+    brill extract -q -j 1 -o out.csv sample.zip
+    crossfoot --offline facts sample.zip
+
+What the numbers are, and are not:
+
+- **No taxonomy, for any of them.** The programs ran in a sandbox without network. Crossfoot ran with `--offline`
+  and no taxonomy cache, Arelle with `skipDTS`; Arelle opened one file per report. brill never reads a taxonomy.
+- **The same facts.** brill and Crossfoot agree on all 15,301 reports, 1,055,952 facts, comparing name, entity,
+  period, dimensions, unit, decimals, nil and value. brill and Arelle agree on all 150 reports of the sample,
+  9,628 facts.
+- **Why Crossfoot takes longer per report on the whole day than on the sample** (1.86 ms against 0.85 ms). It keeps
+  about 0.7 MB per report in memory until it is done. Its own work stays at 0.8 ms per report, but from a few
+  gigabytes on, more than half of its time is the system handling memory: 15.5 of 27.6 seconds on the whole day
+  and 0.04 of 0.15 seconds on 150 reports, in a separate run.
+- **Time** is the wall-clock time of the whole process, start to exit. Each figure is the median of 15 runs for
+  brill and of 5 for Crossfoot and Arelle. Best and worst on the whole day: brill on 24 threads 0.34 to 0.65 s,
+  Crossfoot 25.8 to 31.0 s. Memory is the peak resident memory of the process.
+- **The machine**: AMD Ryzen 9 9950X with 24 threads available, 39 GB of memory, Linux under WSL2, measured on
+  22 December 2026. The load was 0.6 before the run and 1.9 after.
+- brill's output is byte for byte the same on 1, 8 and 24 threads, and the same from the zip as from the unpacked
+  reports.
+- Started once per report, brill takes 0.5 ms and Crossfoot 4.2 ms (median over 30 reports).
+
+**Licences.** brill is free under [Apache 2.0](LICENSE) and may be built into closed-source products at no cost. Arelle
+is Apache 2.0 as well.
+
+Crossfoot is free under AGPL-3.0, and its maker sells a Pro edition and a commercial licence
+"for embedding Crossfoot or running it as a service without AGPL obligations"
+([pricing](https://crossfoot.dev/pricing/), read on 22 December 2026).
+
+**Run it yourself.** The script fetches the day file from Companies House, Crossfoot's release binary from GitHub
+(checksum verified) and Arelle from PyPI, runs everything in a [bubblewrap](https://github.com/containers/bubblewrap)
+sandbox without network.
+
+It compares the facts report by report and writes the result as text and JSON to `data/benchmark/`.
+
+It needs Linux, Python 3.10 or later with `venv`, `bwrap`, 2 GB of disk and 11 GB of free memory
+for Crossfoot.
+
+    git clone https://github.com/SiffraLabs/brill
+    cd brill
+    curl -LO https://github.com/SiffraLabs/brill/releases/latest/download/brill-x86_64-linux.tar.gz
+    tar xzf brill-x86_64-linux.tar.gz
+    python3 scripts/benchmark.py --brill brill-x86_64-linux/brill --wait 30
+
+`--wait 30` waits up to 30 minutes for the machine to become quiet. Companies House keeps each day file for a
+limited time; when 12 December 2026 is gone, pick a later one with `--day`.
+
+`python3 scripts/benchmark.py --help` lists the rest, including the second level, where Crossfoot and Arelle load the taxonomy.
+
+### The Swedish archive: brill and Arelle
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/bench-cut-dark.svg">
@@ -45,6 +157,8 @@ What the numbers are, and are not:
 - brill never reads a taxonomy. If you need a report validated against one, you need Arelle, which then takes
   longer: 1.4 seconds per report in an earlier measurement.
 - The machine was doing other work during the measurements. A second brill run on 24 threads took 54 seconds.
+- These runs were made with brill 0.2.0 on 21 December 2026. brill 0.3.0 read the archive as it stood a day
+  later, 548,626 packages, in 42 seconds on 24 threads.
 - Output is byte for byte the same on 1 and on 8 threads, in all three formats, and the quality report is the same
   on 1, 6, 12 and 24.
 
@@ -130,7 +244,7 @@ Every run can write a report (`-r`): what was read, which files failed and why, 
 the duplicate counts. It contains no timestamps and no paths, so the same sources give the same report.
 
     {
-      "tool": "brill 0.2.0",
+      "tool": "brill 0.3.0",
       "sources": {"read": 544689, "with_errors": 0, "documents": 643833},
       "facts": {"total": 89053167, "numeric": 65219803, "text": 21714461, "tuples": 2118903, "nil": 0},
       "errors": {"total": 0, "by_code": {}, "first": []},

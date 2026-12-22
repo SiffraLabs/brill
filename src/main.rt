@@ -6541,7 +6541,7 @@ fn main() {
         return;
     }
     if args.len() >= 2 && (args[1] == "--version" || args[1] == "-V") {
-        println!("brill 0.2.0");
+        println!("brill 0.3.0");
         return;
     }
     if args.len() >= 5 && args[1] == "set" {

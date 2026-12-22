@@ -13,6 +13,9 @@
 4. Trasiga paket (avklippt, fel kontrollsumma, krypterat, annan packning, inget dokument, inte UTF-8, trasig XML,
    ingen zip, saknad fil) ska ge sin felkod i felfilen och i rapporten, och aldrig stoppa paketen före och efter.
 5. En tråd och åtta trådar ska ge samma utskrift, byte för byte, i alla tre format.
+6. Ett stort paket (över 4 MB, som en dags rapporter i en zip) delas mellan trådarna dokument för dokument. Posterna
+   ska vara de som samma dokument ger som filer, utskriften densamma på 1, 8 och 24 trådar, och ett trasigt dokument
+   mitt i paketet ska ge sin felkod och räkna paketet som felaktigt en gång.
 """
 import collections
 import csv
@@ -210,6 +213,57 @@ def prov_trasiga(t: Path, paket: Path, dok: bytes) -> list[tuple[str, bool]]:
     ]
 
 
+def prov_stort(t: Path, paket: Path, dok: bytes) -> list[tuple[str, bool]]:
+    """Del 6: ett stort paket mellan två små, på 1, 8 och 24 trådar, mot samma dokument som filer.
+
+    Vart fjärde dokument ligger opackat, så att paketet blir större än gränsen för att delas. I summa.zip har ett
+    dokument fel kontrollsumma, på båda ställena där den står i paketet."""
+    mapp = t / "filer"
+    mapp.mkdir()
+    filer = []
+    for k in range(70):
+        namn = f"d{k:03}.xhtml"
+        filer.append(fil(namn, dok, metod=0) if k % 4 == 0 else fil(namn, dok))
+        (mapp / namn).write_bytes(dok)
+    trasig = dok[:len(dok) // 2]
+    filer[33] = fil("d033.xhtml", trasig)
+    (mapp / "d033.xhtml").write_bytes(trasig)
+    stort = zippa(filer + [fil("lasmig.txt", b"hej")])
+    summa = struct.pack("<I", zlib.crc32(dok))
+    fel_summa = bytearray(stort)
+    for plats in (stort.find(b"d050.xhtml") - 16, stort.rfind(b"d050.xhtml") - 30):
+        assert bytes(fel_summa[plats:plats + 4]) == summa
+        fel_summa[plats] ^= 1
+    (t / "stort.zip").write_bytes(stort)
+    (t / "summa.zip").write_bytes(bytes(fel_summa))
+    (t / "stora.txt").write_text(f"{paket}\n{t / 'stort.zip'}\n{paket}\n{t / 'summa.zip'}\n{paket}\n", encoding="utf-8")
+    lika = True
+    for form in records.FORMAT:
+        for jobb in (1, 8, 24):
+            records.kor(form, t / f"s{jobb}.{form}", t / f"s{jobb}.fel", t / f"s{jobb}.rapport", str(t / "stora.txt"), jobb=jobb)
+        lika = lika and all((t / f"s1.{andelse}").read_bytes() == (t / f"s{jobb}.{andelse}").read_bytes()
+                            for andelse in (form, "fel", "rapport") for jobb in (8, 24))
+    records.kor("csv", t / "f.csv", t / "f.fel", t / "f.rapport", str(mapp), jobb=24)
+    utan_paket = lambda r: {k: v for k, v in r.items() if k != "package"}
+    ur_zip = [r for r in records.las_rader(t / "s24.csv")]
+    ur_filer = [utan_paket(r) for r in records.las_rader(t / "f.csv")]
+    rapport = json.loads((t / "s24.rapport").read_text(encoding="utf-8"))
+    with (t / "s24.fel").open(newline="", encoding="utf-8") as f:
+        fel = [(r["package"], r["document"], r["code"]) for r in csv.DictReader(f)]
+    i_summa = [utan_paket(r) for r in ur_zip if r["package"] == "summa"]
+    return [
+        ("ett stort paket ger samma utskrift på 1, 8 och 24 trådar", lika and len(stort) > 4 << 20),
+        ("det stora paketets poster är filernas", [utan_paket(r) for r in ur_zip if r["package"] == "stort"] == ur_filer
+         and len(ur_filer) == 69 * PER_DOKUMENT),
+        ("ett trasigt dokument i det stora paketet ger sin felkod",
+         fel == [("stort", "d033.xhtml", "BadXml"), ("summa", "d033.xhtml", "BadXml"), ("summa", "d050.xhtml", "ZipChecksum")]),
+        ("dokumenten omkring det trasiga är lästa", i_summa == [r for r in ur_filer if r["document"] != "d050.xhtml"]),
+        ("det stora paketet räknas som en källa med fel",
+         rapport["sources"] == {"read": 5, "with_errors": 2, "documents": 3 * 4 + 69 + 68}),
+        ("paketen före, mellan och efter är lästa", sum(1 for r in ur_zip if r["package"] == "prov") == 3 * 4 * PER_DOKUMENT),
+    ]
+
+
 def main() -> int:
     dok = DOKUMENT.encode("utf-8")
     with tempfile.TemporaryDirectory() as tmp:
@@ -218,7 +272,8 @@ def main() -> int:
         paket.write_bytes(zippa([fil("a-opackat-block.xhtml", dok, niva=0), fil("b-fasta.xhtml", dok, strategi=zlib.Z_FIXED),
                                  fil("d-opackad.xhtml", dok, metod=0), fil("c-egna.xhtml", dok), fil("lasmig.txt", b"hej")],
                                 fore=b"#!/bin/sh\n" * 7, kommentar=b"en kommentar"))
-        utfall = prov_json(t, paket, dok) + prov_rader(t, paket) + prov_trasiga(t, paket, dok) + prov_tradar(t, paket)
+        utfall = prov_json(t, paket, dok) + prov_rader(t, paket) + (prov_trasiga(t, paket, dok) + prov_tradar(t, paket)
+                  + prov_stort(t, paket, dok))
     for namn, ok in utfall:
         if not ok:
             print(f"  FEL: {namn}", file=sys.stderr)

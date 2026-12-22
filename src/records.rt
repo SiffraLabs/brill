@@ -5,7 +5,9 @@
 // varandras noggrannhet, conflicting annars.
 //
 // Körningen delas i omgångar om några paket. Varje tråd tar nästa omgång, och omgångarna skrivs i sin ordning, så
-// utskriften är densamma oavsett hur många trådar som arbetar.
+// utskriften är densamma oavsett hur många trådar som arbetar. Ett stort paket (en hel dags rapporter i en zip, som
+// Companies House lägger ut dem) läses in en gång och delas i omgångar om några dokument, så att alla trådar
+// arbetar i det samtidigt.
 
 #![dialect(Rust)]
 
@@ -17,6 +19,8 @@ use std::process;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::sync::mpsc;
+use std::sync::Arc;
+use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
@@ -33,6 +37,8 @@ const JSON: u8 = 2;
 /// Paket per omgång, och hur många omgångar trådarna får ligga före den som skrivs.
 const BATCH: usize = 16;
 const AHEAD: usize = 64;
+/// Ett paket från den här storleken läses in en gång och delas mellan trådarna, dokument för dokument.
+const LARGE: u64 = 4 << 20;
 /// Så många fel står med i rapporten; alla står i felfilen.
 const LISTED: usize = 100;
 
@@ -718,6 +724,122 @@ struct Batch {
     out: String,
     failures: Vec<Failure>,
     totals: Totals,
+    /// En del av ett stort paket: källan räknas som felaktig en gång, när dess sista del är skriven.
+    part: bool,
+    last: bool,
+}
+
+/// Ett stort paket i minnet, med dokumenten i namnordning.
+struct Large {
+    id: String,
+    bytes: Vec<u8>,
+    docs: Vec<zip::Entry>,
+}
+
+/// Nästa omgång: källorna `from..to` i listan, eller dokumenten `from..to` i ett stort paket.
+struct Job {
+    index: usize,
+    from: usize,
+    to: usize,
+    large: Option<Arc<Large>>,
+}
+
+/// Var i listan körningen står. Trådarna tar omgångar härifrån en i taget, så omgångarna blir desamma oavsett
+/// hur många trådarna är.
+struct Plan {
+    source: usize,
+    index: usize,
+    large: Option<Arc<Large>>,
+    doc: usize,
+    /// Källan som redan är mätt och inte gick att dela: den läses som en vanlig källa.
+    whole: usize,
+}
+
+fn plan() -> Plan {
+    Plan { source: 0, index: 0, large: None, doc: 0, whole: usize::MAX }
+}
+
+fn source_id(path: &str) -> &str {
+    let base = super::base_name(path);
+    match base.rfind('.') {
+        Some(p) => &base[..p],
+        None => base,
+    }
+}
+
+fn is_large(path: &str) -> bool {
+    if !path.to_lowercase().ends_with(".zip") {
+        return false;
+    }
+    match fs::metadata(path) {
+        Ok(m) => m.len() >= LARGE,
+        Err(_) => false,
+    }
+}
+
+/// Läser in ett stort paket. Går det inte, eller har det inga dokument, läses det som en vanlig källa och felet
+/// skrivs där.
+fn load_large(path: &str) -> Option<Arc<Large>> {
+    let mut bytes: Vec<u8> = Vec::new();
+    if !read_file(path, &mut bytes) {
+        return None;
+    }
+    let docs = match zip::documents(&bytes) {
+        Ok(docs) => docs,
+        Err(_) => return None,
+    };
+    if docs.len() == 0 {
+        return None;
+    }
+    Some(Arc::new(Large { id: source_id(path).to_string(), bytes, docs }))
+}
+
+fn next_job(plan: &mut Plan, list: &Vec<String>) -> Option<Job> {
+    loop {
+        let open = match &plan.large {
+            Some(l) => Some(l.clone()),
+            None => None,
+        };
+        match open {
+            Some(l) => {
+                let from = plan.doc;
+                let to = if from + BATCH < l.docs.len() { from + BATCH } else { l.docs.len() };
+                plan.doc = to;
+                if to == l.docs.len() {
+                    plan.large = None;
+                    plan.source += 1;
+                }
+                let index = plan.index;
+                plan.index += 1;
+                return Some(Job { index, from, to, large: Some(l) });
+            }
+            None => {}
+        }
+        let from = plan.source;
+        if from >= list.len() {
+            return None;
+        }
+        let mut to = from;
+        while to < list.len() && to - from < BATCH {
+            if to != plan.whole && is_large(&list[to]) {
+                break;
+            }
+            to += 1;
+        }
+        if to > from {
+            plan.source = to;
+            let index = plan.index;
+            plan.index += 1;
+            return Some(Job { index, from, to, large: None });
+        }
+        match load_large(&list[from]) {
+            Some(l) => {
+                plan.large = Some(l);
+                plan.doc = 0;
+            }
+            None => plan.whole = from,
+        }
+    }
 }
 
 fn read_file(path: &str, bytes: &mut Vec<u8>) -> bool {
@@ -760,10 +882,7 @@ fn document(batch: &mut Batch, format: u8, id: &str, name: &str, text: &str) -> 
 /// En källas poster och fel: ett paket med dokument i, eller ett dokument för sig.
 fn source(path: &str, format: u8, scratch: &mut Scratch, batch: &mut Batch) {
     let base = super::base_name(path);
-    let id = match base.rfind('.') {
-        Some(p) => &base[..p],
-        None => base,
-    };
+    let id = source_id(path);
     batch.totals.sources += 1;
     let before = batch.failures.len();
     if !read_file(path, &mut scratch.bytes) {
@@ -819,29 +938,57 @@ fn source(path: &str, format: u8, scratch: &mut Scratch, batch: &mut Batch) {
     }
 }
 
-fn run_batch(list: &Vec<String>, index: usize, format: u8, scratch: &mut Scratch) -> Batch {
-    let mut batch = Batch { index, out: String::new(), failures: Vec::new(), totals: totals() };
-    let from = index * BATCH;
-    let to = if from + BATCH < list.len() { from + BATCH } else { list.len() };
-    for k in from..to {
-        source(&list[k], format, scratch, &mut batch);
+fn run_job(list: &Vec<String>, job: &Job, format: u8, scratch: &mut Scratch) -> Batch {
+    let mut batch =
+        Batch { index: job.index, out: String::new(), failures: Vec::new(), totals: totals(), part: false, last: false };
+    match &job.large {
+        Some(l) => {
+            batch.part = true;
+            batch.last = job.to == l.docs.len();
+            if job.from == 0 {
+                batch.totals.sources += 1;
+            }
+            for k in job.from..job.to {
+                if k >= l.docs.len() {
+                    break;
+                }
+                let d = &l.docs[k];
+                match zip::document_text(&l.bytes, d, &scratch.crc, &mut scratch.plain, &mut scratch.text) {
+                    Ok(text) => {
+                        document(&mut batch, format, &l.id, &d.name, text);
+                    }
+                    Err(f) => fail(&mut batch, &l.id, &d.name, f.code, &f.about),
+                }
+            }
+        }
+        None => {
+            for k in job.from..job.to {
+                if k < list.len() {
+                    source(&list[k], format, scratch, &mut batch);
+                }
+            }
+        }
     }
     batch
 }
 
 /// En tråds arbete: nästa omgång tills listan är slut. Den väntar när den ligger för långt före den som skrivs,
 /// så att färdiga omgångar inte samlas i minnet.
-fn work(list: &Vec<String>, format: u8, next: &AtomicUsize, written: &AtomicUsize, done: mpsc::SyncSender<Batch>) {
+fn work(list: &Vec<String>, format: u8, plan: &Mutex<Plan>, written: &AtomicUsize, done: mpsc::SyncSender<Batch>) {
     let mut scratch = scratch();
     loop {
-        let index = next.fetch_add(1, Ordering::SeqCst);
-        if index * BATCH >= list.len() {
-            return;
-        }
-        while index > written.load(Ordering::SeqCst) + AHEAD {
+        let job = match plan.lock() {
+            Ok(mut p) => next_job(&mut p, list),
+            Err(_) => return,
+        };
+        let job = match job {
+            Some(j) => j,
+            None => return,
+        };
+        while job.index > written.load(Ordering::SeqCst) + AHEAD {
             thread::sleep(Duration::from_millis(1));
         }
-        if done.send(run_batch(list, index, format, &mut scratch)).is_err() {
+        if done.send(run_job(list, &job, format, &mut scratch)).is_err() {
             return;
         }
     }
@@ -1024,6 +1171,8 @@ struct Writer {
     codes: Vec<(String, u64)>,
     listed: Vec<Failure>,
     quiet: bool,
+    /// Om någon del av det stora paket som skrivs just nu har haft fel.
+    part_failed: bool,
 }
 
 fn take(w: &mut Writer, batch: Batch) {
@@ -1034,6 +1183,17 @@ fn take(w: &mut Writer, batch: Batch) {
     if out.len() > 0 {
         w.any_row = true;
         put(&mut w.rows, &w.output, out.as_bytes());
+    }
+    if batch.part {
+        if batch.failures.len() > 0 {
+            w.part_failed = true;
+        }
+        if batch.last {
+            if w.part_failed {
+                w.totals.failed += 1;
+            }
+            w.part_failed = false;
+        }
     }
     let mut faults = String::new();
     for f in batch.failures {
@@ -1085,7 +1245,7 @@ fn report(w: &Writer) -> String {
         errors += c.1;
     }
     let mut out = String::new();
-    out.push_str("{\n  \"tool\": \"brill 0.2.0\",\n  \"sources\": {");
+    out.push_str("{\n  \"tool\": \"brill 0.3.0\",\n  \"sources\": {");
     pair(&mut out, "read", t.sources, false);
     pair(&mut out, "with_errors", t.failed, false);
     pair(&mut out, "documents", t.documents, true);
@@ -1151,6 +1311,7 @@ pub fn run(args: &Vec<String>) {
         codes: Vec::new(),
         listed: Vec::new(),
         quiet: o.quiet,
+        part_failed: false,
     };
     if o.format == CSV {
         put(&mut w.rows, &w.output, HEADER.as_bytes());
@@ -1159,16 +1320,32 @@ pub fn run(args: &Vec<String>) {
     }
     put(&mut w.faults, &w.errors, FAULT_HEADER.as_bytes());
 
-    let batches = (list.len() + BATCH - 1) / BATCH;
-    let jobs = if o.jobs < batches { o.jobs } else { batches };
+    // En enda omgång små källor behöver inga trådar.
+    let mut jobs = o.jobs;
+    if list.len() <= BATCH {
+        let mut any_large = false;
+        for path in list.iter() {
+            if is_large(path) {
+                any_large = true;
+            }
+        }
+        if !any_large {
+            jobs = 1;
+        }
+    }
     if jobs <= 1 {
         let mut scratch = scratch();
-        for index in 0..batches {
-            let batch = run_batch(&list, index, o.format, &mut scratch);
+        let mut plan = plan();
+        loop {
+            let job = match next_job(&mut plan, &list) {
+                Some(j) => j,
+                None => break,
+            };
+            let batch = run_job(&list, &job, o.format, &mut scratch);
             take(&mut w, batch);
         }
     } else {
-        let next = AtomicUsize::new(0);
+        let plan = Mutex::new(plan());
         let written = AtomicUsize::new(0);
         let format = o.format;
         thread::scope(|s| {
@@ -1176,9 +1353,9 @@ pub fn run(args: &Vec<String>) {
             for _ in 0..jobs {
                 let done = done.clone();
                 let list = &list;
-                let next = &next;
+                let plan = &plan;
                 let written = &written;
-                s.spawn(move || work(list, format, next, written, done));
+                s.spawn(move || work(list, format, plan, written, done));
             }
             drop(done);
             // Omgångarna kommer i den ordning de blir klara och skrivs i sin egen.
