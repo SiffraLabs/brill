@@ -1,0 +1,2 @@
+# Fall i provsamlingen för Inline XBRL 1.1 som läsaren inte klarar, med skälet. En rad per fall: namnet, ett tabbsteg, skälet.
+# scripts/conformance.py är grön bara när just de här fallen, och inga andra, inte går igenom. Listan är tom: alla fall går igenom.

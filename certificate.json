@@ -1,0 +1,320 @@
+{
+ "answer_keys": {
+  "conformance-exceptions.txt": "22f763eb8e8e6a2dd5cc70783cbd6d02c24e3ad1c6d6ec20cba0bad7915d76f7",
+  "edge-case-deviations.txt": "ec80d78ac0192bde6f9e50229399c6babce753a44efd81684eb97220f7c75d68",
+  "edge-cases.json": "8df96f328785cc3544f476ba8bcae286cc65879e0d3de4610fc1ca928bc1dae4",
+  "error-codes-consequential.txt": "dd0242c7f91c78b2ef2b7ad118336b3629780948317f9f87c3db9577bc5ac256",
+  "error-codes.txt": "fa3e4765d8fbf777641047f293f1e0476faa82cddec25394bd3a320b9215965a",
+  "format-deviations.txt": "3ee17347e35e5d7c6a53ef1bb78e1b24c34d989d2a09dad4f18044e6e743e74b",
+  "format-tests.txt": "144c9e687d5f330028a09987aee057fbf5f5e33ceb4487b8417903911ed7e9d2",
+  "levels.txt": "f290fe2f05d0813c7b985afcd472b0f6a1dfdc62269d4688177e4b9618672b28",
+  "sec-characters.txt": "6d4303f986e2cc5ff54cd04867dd8c07855fee2134887bc96fa7498e8e05edf5",
+  "sec-format-tests.txt": "12828c33e8b3a1602a045095ffae566cb5b078b39e44b0b1aa1cea68ac7bfb91"
+ },
+ "compiler": {
+  "commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"
+ },
+ "conformance_suite": {
+  "areas": {
+   "baseURIs": {
+    "invalid": [
+     2,
+     2
+    ],
+    "valid": [
+     1,
+     1
+    ]
+   },
+   "continuation": {
+    "invalid": [
+     13,
+     13
+    ],
+    "valid": [
+     6,
+     6
+    ]
+   },
+   "exclude": {
+    "invalid": [
+     2,
+     2
+    ],
+    "valid": [
+     3,
+     3
+    ]
+   },
+   "footnotes": {
+    "invalid": [
+     9,
+     9
+    ],
+    "valid": [
+     42,
+     42
+    ]
+   },
+   "format": {
+    "invalid": [
+     2,
+     2
+    ],
+    "valid": [
+     2,
+     2
+    ]
+   },
+   "fraction": {
+    "invalid": [
+     31,
+     31
+    ],
+    "valid": [
+     32,
+     32
+    ]
+   },
+   "header": {
+    "invalid": [
+     3,
+     3
+    ],
+    "valid": [
+     3,
+     3
+    ]
+   },
+   "hidden": {
+    "invalid": [
+     5,
+     5
+    ],
+    "valid": [
+     2,
+     2
+    ]
+   },
+   "html": {
+    "invalid": [
+     3,
+     3
+    ],
+    "valid": [
+     0,
+     0
+    ]
+   },
+   "ids": {
+    "invalid": [
+     9,
+     9
+    ],
+    "valid": [
+     0,
+     0
+    ]
+   },
+   "multiIO": {
+    "invalid": [
+     4,
+     4
+    ],
+    "valid": [
+     6,
+     6
+    ]
+   },
+   "nonFraction": {
+    "invalid": [
+     30,
+     30
+    ],
+    "valid": [
+     32,
+     32
+    ]
+   },
+   "nonNumeric": {
+    "invalid": [
+     11,
+     11
+    ],
+    "valid": [
+     53,
+     53
+    ]
+   },
+   "references": {
+    "invalid": [
+     15,
+     15
+    ],
+    "valid": [
+     12,
+     12
+    ]
+   },
+   "relationships": {
+    "invalid": [
+     5,
+     5
+    ],
+    "valid": [
+     8,
+     8
+    ]
+   },
+   "resources": {
+    "invalid": [
+     3,
+     3
+    ],
+    "valid": [
+     3,
+     3
+    ]
+   },
+   "specificationExamples": {
+    "invalid": [
+     0,
+     0
+    ],
+    "valid": [
+     4,
+     4
+    ]
+   },
+   "transformations": {
+    "invalid": [
+     3,
+     3
+    ],
+    "valid": [
+     1,
+     1
+    ]
+   },
+   "tuple": {
+    "invalid": [
+     29,
+     29
+    ],
+    "valid": [
+     25,
+     25
+    ]
+   },
+   "xmllang": {
+    "invalid": [
+     3,
+     3
+    ],
+    "valid": [
+     2,
+     2
+    ]
+   }
+  },
+  "cases": 419,
+  "invalid": [
+   182,
+   182
+  ],
+  "not_passed": [],
+  "passed": 419,
+  "sha256": "7fdea8cc03dd42cecb83d7617cfe139eb0537e3088629964ad70c8aeca016e93",
+  "suite": "inlineXBRL-1.1-conformanceSuite-2020-04-08",
+  "valid": [
+   237,
+   237
+  ]
+ },
+ "edge_cases": {
+  "as_arelle": 88,
+  "correct": 104,
+  "deviations_with_reason": 16,
+  "documents": 104,
+  "read_by_arelle": 93
+ },
+ "passed": true,
+ "scripts": {
+  "archive.py": "38ca34bd37eaf2e5b9647fcdf95c148fd2e539c2c2d614436eef43a03fc3532f",
+  "build.sh": "f1517ece864864ea5061e0fbd2d6f1ffd19bd8b4f91e87348382bfb735c1a7d1",
+  "certificate.py": "c528b3598ef6474d460eb457e88f2623b8a73ef160fd4f6257999f3fecadd565",
+  "conformance.py": "83c720705bcf28cbac29c287f32a3373f1a60f984aafa0f647321e4e0f222ca3",
+  "format_registry.py": "3ee050603c81d61bfa415e72362e557a1ab29d614519054be4c177e948f549a3",
+  "proof_base.sh": "b59c0fc6d121e6ebd52baa625e1f7ec13a2d39ad78db35aa9602aee234cddb5f",
+  "records.py": "7971e91b828c0d6dd20bf5fdac52a147d45d729f3c03d58af7d29b2113e1b493",
+  "sec_formats.py": "bff9a4f2bc9d9a1f9b16478459b1b2ecb70a00a1df225b11c606298db0b7fa36",
+  "source_block.py": "494592660514f15c5bb65aff7acbb20ccccbbff5f4a797e5e2943181b6cb673c",
+  "swedish.py": "bf0ebc9e8acb9439be0b6cdf8cac13fa08984ebe0f0c03c5280bcb38880b3877",
+  "test_conformance.py": "ad9c46421c76e439f9ce2c83ff4b931087ada9a853ef34c689bacc5fe094102f",
+  "test_edge_cases.py": "dbdf1c134a9b501fa1a5f47191e7b1add50d233e783fc0c657c783f139f53c10",
+  "test_formats.py": "1da3d89960cfcefd0f41d4fb897b6ab137b26a7b8f1cec17461fcdf6cff42005",
+  "test_sec_formats.py": "1d5cf95e8d917953197a83fd15ff28b9ed252eb69da18b145e6d675ab1b2fd75",
+  "xhtml_schema.py": "7e1abf620fbd35dff135c06e3f3bb24fb2e5847853af4ea28ad72b1496132adb"
+ },
+ "sec_transformations": {
+  "as_the_sec_extension": 4783,
+  "extension_commit": "7a95251ef0e9e420be22736e54b44afad4f2bd27",
+  "extension_files_sha256": {
+   "__init__.py": "2296586f945ffd95ab37d3d4147c4e45f42ce4e5f397f61143e053208adefbf1",
+   "conf/tests.xml": "2371c66075f5def48cd31976b56498d8f8e0e2e36aecce9e9c78cd881b481f68",
+   "text2num.py": "6c9b26354320a2fb34fe380cdc71ff7f8d1cc712811e6b10c661e512f0383409"
+  },
+  "formats": 18,
+  "hostile_texts": 14,
+  "hostile_texts_without_crash_or_hang": 14,
+  "rejected": 745,
+  "sec_test_cases": 787,
+  "sec_test_cases_correct": 787,
+  "texts": 4783
+ },
+ "self_test_of_the_conformance_run_passed": true,
+ "source": {
+  "proofs/Lib.antt": "2254eccf73fdd7370c64c369043403db647830a455f59475e8f5445f3fb0d0eb",
+  "specs/Lib.antt": "af0f3404031f42d8653932c86f29ca302d9088c33a68fb60d6823d865f151a15",
+  "src/kernel.rt": "b030603a07114e927d2d0d76e1cac025095fa84db3f7a746356d212d83d5fcf0",
+  "src/main.rt": "cdb31753b929c273b867bc82f3a240187e96c0fe1e175bf00deef8a46c7bb1dc",
+  "src/records.rt": "313eb7bf8dbc2d538097ab1f677cd33a0d45d043ee2fff8e7fa3efc765aa117f",
+  "src/zip.rt": "0715629f4457415e6f318a465a94cbcf46d1e207db3ccc4d693279f8ca6e0cc2"
+ },
+ "tables_in_the_source_match_their_specifications": true,
+ "transformation_registries": {
+  "correct": 7016,
+  "deviations_from_arelle_with_reason": 6,
+  "registries": {
+   "2011-07-31": {
+    "formats": 21,
+    "rejected": 165,
+    "specification_sha256": "14c9309b67eb3edb64d0e4dc91ccf43674b852eef22a53312a02a4acdcdcf7b1",
+    "texts": 552
+   },
+   "2015-02-26": {
+    "formats": 31,
+    "rejected": 355,
+    "specification_sha256": "dcfceac9bb8342f04fa4f5f41a79c945887802816860d7f5b56d2765e5751b34",
+    "texts": 852
+   },
+   "2020-02-12": {
+    "formats": 94,
+    "rejected": 878,
+    "specification_sha256": "9594a64a938387ab66989d911d691b25ceb9dc4e472fd1c67d8892f874f148e4",
+    "texts": 2716
+   },
+   "2022-02-16": {
+    "formats": 100,
+    "rejected": 897,
+    "specification_sha256": "5b7c2bd9e109ecee6430b8bc0e236ef64b6a5ecfc7e32ef3b4c0e80b87c84a95",
+    "texts": 2896
+   }
+  },
+  "rejected_by_the_registry_pattern_but_not_by_arelle": 1,
+  "texts": 7016
+ },
+ "what": "The iXBRL reader in this repository tested against the Inline XBRL 1.1 conformance suite, the transformation registries, SEC's transformations and edge cases. Written by scripts/certificate.py; python3 scripts/certificate.py --check says whether it still matches the source.",
+ "xhtml_schema_sha256": "4f0472e5a4942843f6d6b9c4756f8a5a92699bd930e4248026df0cb736c46734"
+}

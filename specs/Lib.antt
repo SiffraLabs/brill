@@ -1,0 +1,32 @@
+-- Reglerna som talens kärna (src/kernel.rt) bevisas mot. Det här är det enda som behöver läsas för att veta vad
+-- bevisen lovar: proofs/ kontrollerar AnTT.
+
+from RattleGenerated.Prelude use Bool, cond, not, ℕ, ℤ, pos, ◌&&◌, ◌||◌, ◌+◌, ◌≤◌, ◌+ℤ◌, ◌-ℤ◌, ◌≤ℤ◌, ◌⊎◌, ◌≡◌
+
+-- Skalningen. Ett tal med `whole` heltalssiffror och `frac` decimaler gånger tio upphöjt till `scale` skrivs med
+-- samma siffror i samma ordning, med `front` nollor framför och `back` nollor efter, och decimaltecknet efter
+-- `point` siffror. Regeln:
+--   1. Decimaltecknet flyttas precis `scale` steg: åt höger när skalan är över noll, åt vänster när den är under.
+--   2. Nollor läggs framför bara när tecknet hamnar före första siffran, och då precis så många som fattas.
+--   3. Tecknet hamnar aldrig efter sista siffran.
+--   4. Nollor läggs efter bara när siffrorna inte räcker fram till tecknet, och då precis så många som fattas.
+abbrev pub Moved : ℕ → ℕ → ℤ → ℕ → ℕ → ℕ → Type 0
+Moved whole frac scale front point back =
+    (pos point -ℤ pos front ≡ pos whole +ℤ scale)
+    × ((front ≡ 0) ⊎ (point ≡ 0))
+    × (point ≤ front + whole + frac + back)
+    × ((back ≡ 0) ⊎ (point ≡ front + whole + frac + back))
+
+-- Tecknet. Rapporten har två: attributet sign och ett minus i texten. Talet är negativt när precis ett av dem är
+-- satt, och noll skrivs aldrig med minus.
+abbrev differ : Bool → Bool → Bool
+differ a b = cond a (not b) b
+
+abbrev pub minus : Bool → Bool → Bool → Bool
+minus sign written zero = not zero && differ sign written
+
+-- Noggrannheten. Ett tal ska ha precis en: 1 när både decimals och precision står där, 2 när ingen gör det på
+-- ett tal som inte är nil, annars 0.
+abbrev pub accuracy_fault : Bool → Bool → Bool → ℕ
+accuracy_fault decimals precision nil =
+    cond (decimals && precision) 1 (cond (not nil && not decimals && not precision) 2 0)

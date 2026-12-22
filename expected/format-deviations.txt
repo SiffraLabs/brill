@@ -1,0 +1,11 @@
+# Texter där läsaren med avsikt svarar annorlunda än Arelle på ett format ur registren från 2011 till 2022.
+# En rad per regel: register, ett mönster för formatets namn, ett mönster för texterna, läsarens svar och skälet,
+# med tabbsteg emellan. Svaret är ett värde (som json), FEL, eller GILTIG: texten följer registrets mönster och
+# läsaren får ge ett värde, fast Arelle nekar den (ett datum som inte finns nekar båda). scripts/test_formats.py läser filen och blir rött om en rad inte
+# behövs. Texter som registrets mönster nekar men Arelle tar emot behöver ingen rad: registrets mönster avgör.
+3	date(daymonth|daymonthyear|monthyear)dk	.*	GILTIG	Registrets mönster tar vilken text som helst utan siffror efter månadens förkortning (till exempel "5. sep.r 2020"). Arelle har ett eget, snävare mönster för de danska formaten: bokstäver och sedan punkt efter förkortningen nekas.
+4	date-(day-)?monthname(-year)?-(da|sv)	.*	GILTIG	Samma som de danska formaten i registret från 2015: registrets mönster tar texten, Arelles eget mönster för danska och svenska är snävare.
+5	date-(day-)?monthname(-year)?-(da|sv)	.*	GILTIG	Samma som i registret från 2020.
+3	date(daymonthyear|monthyear)in	.*(अक्टूबर|नवंबर|दिसंबर).*	GILTIG	Registrets mönster har oktober, november och december som अक्टूबर, नवंबर och दिसंबर. Arelles tabell över månadsnamn stavar dem अक्तूबर, नवम्बर och दिसम्बर och hittar därför inte månaden.
+4	date-(day-)?monthname-year-hi	.*(अक्टूबर|नवंबर|दिसंबर).*	GILTIG	Samma stavning av oktober, november och december som i registret från 2015.
+5	date-(day-)?monthname-year-hi	.*(अक्टूबर|नवंबर|दिसंबर).*	GILTIG	Samma stavning av oktober, november och december som i registret från 2015.

@@ -1,0 +1,8 @@
+# Fall i provsamlingen för Inline XBRL 1.1 där dokumentet bryter mot två av specifikationens regler men provsamlingen
+# bara väntar sig den ena koden. Läsaren ger båda. En rad per fall och kod: fallets namn, ett tabbsteg, koden läsaren
+# ger utöver den väntade, ett tabbsteg, skälet. scripts/conformance.py godkänner en kod utöver de väntade bara när
+# den står här, och blir röd om en rad inte längre behövs.
+fraction/FAIL-fraction-illegal-nesting	FractionNestedAttributeMismatch	Det yttre bråket har två bråk i sig (MultipleNumeratorDenominator väntas), och det andra har dessutom en annan enhet (USD) än det yttre (GBP), vilket är en egen regel.
+header/FAIL-misplaced-ix-element-in-context	UnreferencedContinuation	Fortsättningen c1 står i en kontext (MisplacedIXElement väntas), och inget faktum pekar på den, vilket är en egen regel.
+references/FAIL-ix-references-09	RepeatedIdAttribute	Två ix:references har samma id (DuplicateId väntas), och det är också två ix:references med id för samma mål, vilket är en egen regel.
+tuple/FAIL-tuple-cycle-grandchildren	TupleNonEmptyValidation	Tuplerna t1 och t3 pekar på varandra (TupleCycle väntas), och tupeln t2 blir då utan medlemmar, vilket är en egen regel.

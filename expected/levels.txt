@@ -1,0 +1,26 @@
+# Varje funktion med kontrakt och dess nivå. Skrivs av scripts/levels.py --write och läses av
+# scripts/check.sh, som blir röd om en funktion här saknas eller har tappat nivå.
+kernel.rt:accuracy_fault total+ensures
+kernel.rt:after_sign total+ensures
+kernel.rt:all_digits total
+kernel.rt:collapse total
+kernel.rt:comma_number total
+kernel.rt:decimals_ok total
+kernel.rt:digit_at total
+kernel.rt:digits_in total
+kernel.rt:first_from total+ensures
+kernel.rt:format_number total
+kernel.rt:grouped total
+kernel.rt:is_decimal total
+kernel.rt:is_digit total
+kernel.rt:is_integer total
+kernel.rt:is_number_format total
+kernel.rt:is_plain total
+kernel.rt:layout total+ensures
+kernel.rt:minus total+ensures
+kernel.rt:plain_number total
+kernel.rt:precision_ok total
+kernel.rt:push_bytes total
+kernel.rt:same_written total
+kernel.rt:scale_of total
+kernel.rt:scaled total

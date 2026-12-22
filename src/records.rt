@@ -1,0 +1,1235 @@
+// extract: många paket och dokument i en körning, en post per faktum med fasta fält, som CSV (RFC 4180, UTF-8, en
+// rubrikrad), NDJSON (en post per rad) eller JSON (ett dokument). Posterna bär samma fakta som Arelle ger;
+// scripts/records.py gör om dem till facits form och jämförelsen visar det. Ett faktum som står flera gånger i samma
+// dokument är märkt i fältet duplicate: equal när värdena är desamma, rounded när de skiljer sig men ryms inom
+// varandras noggrannhet, conflicting annars.
+//
+// Körningen delas i omgångar om några paket. Varje tråd tar nästa omgång, och omgångarna skrivs i sin ordning, så
+// utskriften är densamma oavsett hur många trådar som arbetar.
+
+#![dialect(Rust)]
+
+use std::collections::HashMap;
+use std::fs;
+use std::io::Read;
+use std::io::Write;
+use std::process;
+use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering;
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+use super::zip;
+use super::Doc;
+
+pub const HEADER: &str = "package,document,target,seq,entity_scheme,entity_id,period_type,period_start,period_end,concept,tuple,dimensions,type,nil,unit,decimals,precision,value,text,lang,duplicate,error\n";
+const FAULT_HEADER: &str = "package,document,code,message\n";
+
+const CSV: u8 = 0;
+const NDJSON: u8 = 1;
+const JSON: u8 = 2;
+
+/// Paket per omgång, och hur många omgångar trådarna får ligga före den som skrivs.
+const BATCH: usize = 16;
+const AHEAD: usize = 64;
+/// Så många fel står med i rapporten; alla står i felfilen.
+const LISTED: usize = 100;
+
+/// Ett fält i CSV: citattecken bara när fältet har komma, citattecken eller radslut i sig.
+fn field(out: &mut String, s: &str) {
+    let b = s.as_bytes();
+    let mut plain = true;
+    for c in b.iter() {
+        if *c == b',' || *c == b'"' || *c == b'\n' || *c == b'\r' {
+            plain = false;
+            break;
+        }
+    }
+    if plain {
+        out.push_str(s);
+        return;
+    }
+    out.push('"');
+    let mut start = 0;
+    for i in 0..b.len() {
+        if b[i] == b'"' {
+            out.push_str(&s[start..i]);
+            out.push_str("\"\"");
+            start = i + 1;
+        }
+    }
+    out.push_str(&s[start..]);
+    out.push('"');
+}
+
+/// Ett fält i JSON: texten, eller null när den är tom.
+fn member(out: &mut String, key: &str, s: &str) {
+    out.push_str(",\"");
+    out.push_str(key);
+    out.push_str("\":");
+    if s.len() == 0 {
+        out.push_str("null");
+    } else {
+        super::json_string(out, s);
+    }
+}
+
+/// Det som skiljer ett faktum från ett annat, och dess värde.
+struct Row {
+    k: usize,
+    path: usize,
+    /// Namn, tupel, företag, period, dimensioner, enhet och språk: lika nyckel är samma faktum.
+    key: String,
+    unit: String,
+    value: String,
+    lang: String,
+    /// Varför värdet saknas, eller tomt.
+    fault: &'static str,
+    /// 0 ensam, 1 står flera gånger med samma värde, 2 med värden inom varandras noggrannhet, 3 med olika värden.
+    mark: u8,
+}
+
+/// Vad som är känt om ett faktum som står flera gånger: den första raden, om värdena skiljer sig, och det
+/// gemensamma intervallet för talen (tomt när `low` är över `high`, okänt när `known` är falskt).
+struct Seen {
+    first: usize,
+    differs: bool,
+    counted: bool,
+    known: bool,
+    low: i128,
+    high: i128,
+    /// Talet för varje noggrannhet som setts: två tal med samma decimals ska vara lika.
+    exact: Vec<(String, String)>,
+}
+
+/// Decimalerna intervallen räknas med: talen gånger tio upphöjt till det här.
+const PLACES: usize = 12;
+
+fn power_of_ten(n: usize) -> Option<i128> {
+    let mut p: i128 = 1;
+    for _ in 0..n {
+        p = p.checked_mul(10)?;
+    }
+    Some(p)
+}
+
+/// Intervallet ett tal står för: talet plus och minus en halv enhet i den sista decimal som `decimals` lovar
+/// (XBRL 2.1 avsnitt 4.6.6; INF är talet självt). Inget när talet eller noggrannheten inte ryms i räkningen.
+fn interval(value: &str, has_decimals: bool, decimals: &str) -> Option<(i128, i128)> {
+    let b = value.as_bytes();
+    let negative = b.len() > 0 && b[0] == b'-';
+    let mut whole: i128 = 0;
+    let mut places: usize = 0;
+    let mut dot = false;
+    for i in (if negative { 1 } else { 0 })..b.len() {
+        if b[i] == b'.' && !dot {
+            dot = true;
+        } else if b[i] >= b'0' && b[i] <= b'9' {
+            whole = whole.checked_mul(10)?.checked_add((b[i] - b'0') as i128)?;
+            if dot {
+                places += 1;
+            }
+        } else {
+            return None;
+        }
+    }
+    if b.len() == 0 || places > PLACES {
+        return None;
+    }
+    let mid = whole.checked_mul(power_of_ten(PLACES - places)?)?;
+    let mid = if negative { -mid } else { mid };
+    if !has_decimals || decimals == "INF" {
+        return Some((mid, mid));
+    }
+    let d = decimals.parse::<i32>().ok()?;
+    if d >= PLACES as i32 || d < -20 {
+        return None;
+    }
+    let half = power_of_ten((PLACES as i32 - 1 - d) as usize)?.checked_mul(5)?;
+    Some((mid.checked_sub(half)?, mid.checked_add(half)?))
+}
+
+fn unit_text(u: &super::Unit) -> String {
+    let mut num = u.num.clone();
+    num.sort();
+    let mut den = u.den.clone();
+    den.sort();
+    // Mått har snedstreck i sina namnrymder, så delningstecknet står för sig med blanksteg omkring.
+    let mut s = num.join(" ");
+    if den.len() > 0 || num.len() == 0 {
+        if s.len() > 0 {
+            s.push(' ');
+        }
+        s.push('/');
+        for d in den.iter() {
+            s.push(' ');
+            s.push_str(d);
+        }
+    }
+    s
+}
+
+/// Samlar en nivås fakta i utskriftens ordning. `paths` får varje tupels väg som JSON.
+fn collect(
+    rows: &mut Vec<Row>,
+    paths: &mut Vec<String>,
+    doc: &Doc,
+    tree: &super::Tree,
+    level: &Vec<usize>,
+    path: &Vec<(String, usize)>,
+    path_index: usize,
+    depth: u32,
+) {
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for k in level.iter() {
+        rows.push(Row {
+            k: *k,
+            path: path_index,
+            key: String::new(),
+            unit: String::new(),
+            value: String::new(),
+            lang: String::new(),
+            fault: "",
+            mark: 0,
+        });
+        if doc.items[*k].is_tuple && depth < 200 {
+            let name = doc.items[*k].name.clone();
+            let seen = match counts.get(&name) {
+                Some(c) => *c + 1,
+                None => 1,
+            };
+            counts.insert(name.clone(), seen);
+            let mut deeper = path.clone();
+            deeper.push((name, seen));
+            let mut text = String::new();
+            super::json_path(&mut text, &deeper);
+            paths.push(text);
+            let index = paths.len() - 1;
+            collect(rows, paths, doc, tree, &tree.children[*k], &deeper, index, depth + 1);
+        }
+    }
+}
+
+/// Fakta, rader och dokument för ett slag av dubbletter.
+pub struct Group {
+    pub facts: u64,
+    pub rows: u64,
+    pub documents: u64,
+}
+
+fn group() -> Group {
+    Group { facts: 0, rows: 0, documents: 0 }
+}
+
+fn add_group(to: &mut Group, from: &Group) {
+    to.facts += from.facts;
+    to.rows += from.rows;
+    to.documents += from.documents;
+}
+
+/// Räknat över alla paket: det kvalitetsrapporten säger.
+pub struct Totals {
+    pub sources: u64,
+    pub failed: u64,
+    pub documents: u64,
+    pub facts: u64,
+    pub numeric: u64,
+    pub text: u64,
+    pub tuples: u64,
+    pub nil: u64,
+    pub undefined: u64,
+    pub invalid: u64,
+    pub unsupported: u64,
+    pub equal: Group,
+    pub rounded: Group,
+    pub conflicting: Group,
+    pub conflicting_numbers: u64,
+    pub conflicting_texts: u64,
+}
+
+fn totals() -> Totals {
+    Totals {
+        sources: 0,
+        failed: 0,
+        documents: 0,
+        facts: 0,
+        numeric: 0,
+        text: 0,
+        tuples: 0,
+        nil: 0,
+        undefined: 0,
+        invalid: 0,
+        unsupported: 0,
+        equal: group(),
+        rounded: group(),
+        conflicting: group(),
+        conflicting_numbers: 0,
+        conflicting_texts: 0,
+    }
+}
+
+fn add_totals(to: &mut Totals, from: &Totals) {
+    to.sources += from.sources;
+    to.failed += from.failed;
+    to.documents += from.documents;
+    to.facts += from.facts;
+    to.numeric += from.numeric;
+    to.text += from.text;
+    to.tuples += from.tuples;
+    to.nil += from.nil;
+    to.undefined += from.undefined;
+    to.invalid += from.invalid;
+    to.unsupported += from.unsupported;
+    add_group(&mut to.equal, &from.equal);
+    add_group(&mut to.rounded, &from.rounded);
+    add_group(&mut to.conflicting, &from.conflicting);
+    to.conflicting_numbers += from.conflicting_numbers;
+    to.conflicting_texts += from.conflicting_texts;
+}
+
+/// Nyckeln för ett faktum: det som ska vara lika för att två fakta ska vara samma faktum.
+fn fact_key(doc: &Doc, it: &super::Item, path: &str, unit: &str, lang: &str) -> String {
+    let mut key = String::new();
+    key.push_str(&it.name);
+    key.push('\u{1}');
+    key.push_str(&it.target);
+    key.push('\u{1}');
+    key.push_str(path);
+    key.push('\u{1}');
+    match doc.contexts.get(&it.context) {
+        Some(c) => {
+            key.push_str(&c.scheme);
+            key.push('\u{1}');
+            key.push_str(&c.ident);
+            key.push('\u{1}');
+            key.push((b'0' + c.kind) as char);
+            key.push_str(&c.a);
+            key.push('\u{1}');
+            key.push_str(&c.b);
+            let mut dims: Vec<String> = Vec::new();
+            for d in c.dims.iter() {
+                let mut one = d.dim.clone();
+                one.push(if d.typed { '\u{2}' } else { '\u{3}' });
+                one.push_str(&d.member);
+                dims.push(one);
+            }
+            dims.sort();
+            for d in dims.iter() {
+                key.push('\u{1}');
+                key.push_str(d);
+            }
+        }
+        None => {
+            key.push('\u{4}');
+            key.push_str(&it.context);
+        }
+    }
+    key.push('\u{1}');
+    key.push_str(unit);
+    key.push_str(lang);
+    key
+}
+
+/// Lägger ett tal till det som är känt om faktumet: intervallen ska ha en gemensam punkt.
+fn narrow(seen: &mut Seen, it: &super::Item, value: &str) {
+    if !seen.known {
+        return;
+    }
+    // Arelles regel (ValidateDuplicateFacts.areWithinRoundingError): tal med samma noggrannhet ska vara lika, och
+    // alla intervall ska ha en gemensam punkt.
+    let decimals = if it.has_decimals { &it.decimals[..] } else { "" };
+    let mut met = false;
+    for e in seen.exact.iter() {
+        if e.0 == decimals {
+            met = true;
+            if e.1 != value {
+                seen.known = false;
+                return;
+            }
+        }
+    }
+    if !met {
+        seen.exact.push((decimals.to_string(), value.to_string()));
+    }
+    match interval(value, it.has_decimals, &it.decimals) {
+        Some((low, high)) => {
+            if low > seen.low {
+                seen.low = low;
+            }
+            if high < seen.high {
+                seen.high = high;
+            }
+        }
+        None => seen.known = false,
+    }
+}
+
+/// Värdet och nyckeln för varje faktum, och märket för dem som står flera gånger.
+fn mark_rows(rows: &mut Vec<Row>, paths: &Vec<String>, doc: &Doc, tree: &super::Tree, text: &str, totals: &mut Totals) {
+    let mut seen: HashMap<String, Seen> = HashMap::new();
+    for r in 0..rows.len() {
+        let k = rows[r].k;
+        let it = &doc.items[k];
+        if it.is_tuple {
+            totals.tuples += 1;
+            continue;
+        }
+        if it.nil {
+            totals.nil += 1;
+        }
+        if it.numeric {
+            totals.numeric += 1;
+            match doc.units.get(&it.unit) {
+                Some(u) => rows[r].unit = unit_text(u),
+                None => {}
+            }
+            if !it.nil {
+                let got = super::number_value(it);
+                match got.0 {
+                    Some(v) => rows[r].value = v,
+                    None => rows[r].fault = got.1,
+                }
+            }
+        } else {
+            totals.text += 1;
+            if !it.nil {
+                let got = super::text_value(doc, text, k);
+                rows[r].value = got.0;
+                rows[r].fault = got.1;
+                match super::language(doc, &tree.parents, k) {
+                    Some(l) => rows[r].lang = l,
+                    None => {}
+                }
+            }
+        }
+        if rows[r].fault == "FormatUndefined" {
+            totals.undefined += 1;
+        } else if rows[r].fault == "Unsupported" {
+            totals.unsupported += 1;
+        } else if rows[r].fault != "" {
+            totals.invalid += 1;
+        }
+        let key = fact_key(doc, it, &paths[rows[r].path], &rows[r].unit, &rows[r].lang);
+        let first = match seen.get(&key) {
+            Some(s) => Some(s.first),
+            None => None,
+        };
+        match first {
+            Some(first) => {
+                let other = &doc.items[rows[first].k];
+                let same = rows[first].value == rows[r].value && other.nil == it.nil && rows[first].fault == rows[r].fault;
+                // Bara tal med ett värde har ett intervall: allt annat som skiljer sig är motstridigt.
+                let plain = it.numeric && !it.nil && !other.nil && rows[r].fault == "" && rows[first].fault == "";
+                match seen.get_mut(&key) {
+                    Some(s) => {
+                        if !s.counted {
+                            s.counted = true;
+                            if plain {
+                                narrow(s, other, &rows[first].value);
+                            }
+                        }
+                        if !same {
+                            s.differs = true;
+                        }
+                        if plain {
+                            narrow(s, it, &rows[r].value);
+                        } else {
+                            s.known = false;
+                        }
+                    }
+                    None => {}
+                }
+                rows[first].mark = 1;
+                rows[r].mark = 1;
+            }
+            None => {
+                seen.insert(
+                    key.clone(),
+                    Seen {
+                        first: r,
+                        differs: false,
+                        counted: false,
+                        known: true,
+                        low: i128::MIN,
+                        high: i128::MAX,
+                        exact: Vec::new(),
+                    },
+                );
+            }
+        }
+        rows[r].key = key;
+    }
+    let mut equal = group();
+    let mut rounded = group();
+    let mut conflicting = group();
+    for r in 0..rows.len() {
+        if rows[r].mark == 0 {
+            continue;
+        }
+        let (first, mark) = match seen.get(&rows[r].key) {
+            Some(s) => (s.first, if !s.differs { 1 } else if s.known && s.low <= s.high { 2 } else { 3 }),
+            None => (r, 1),
+        };
+        rows[r].mark = mark;
+        let which = if mark == 1 {
+            &mut equal
+        } else if mark == 2 {
+            &mut rounded
+        } else {
+            &mut conflicting
+        };
+        which.rows += 1;
+        if first == r {
+            which.facts += 1;
+            if mark == 3 && doc.items[rows[r].k].numeric {
+                totals.conflicting_numbers += 1;
+            } else if mark == 3 {
+                totals.conflicting_texts += 1;
+            }
+        }
+    }
+    equal.documents = if equal.facts > 0 { 1 } else { 0 };
+    rounded.documents = if rounded.facts > 0 { 1 } else { 0 };
+    conflicting.documents = if conflicting.facts > 0 { 1 } else { 0 };
+    add_group(&mut totals.equal, &equal);
+    add_group(&mut totals.rounded, &rounded);
+    add_group(&mut totals.conflicting, &conflicting);
+    totals.documents += 1;
+    totals.facts += rows.len() as u64;
+}
+
+fn mark_name(mark: u8) -> &'static str {
+    if mark == 1 {
+        "equal"
+    } else if mark == 2 {
+        "rounded"
+    } else if mark == 3 {
+        "conflicting"
+    } else {
+        ""
+    }
+}
+
+/// En rad i CSV.
+fn csv_row(out: &mut String, id: &str, name: &str, seq: usize, doc: &Doc, row: &Row, path: &str) {
+    let it = &doc.items[row.k];
+    field(out, id);
+    out.push(',');
+    field(out, name);
+    out.push(',');
+    field(out, &it.target);
+    out.push(',');
+    out.push_str(&seq.to_string());
+    out.push(',');
+    // entity_scheme, entity_id, period_type, period_start, period_end
+    let context = if it.is_tuple { None } else { doc.contexts.get(&it.context) };
+    match context {
+        Some(c) => {
+            field(out, &c.scheme);
+            out.push(',');
+            field(out, &c.ident);
+            if c.kind == 1 {
+                out.push_str(",instant,,");
+                field(out, &c.a);
+            } else if c.kind == 2 {
+                out.push_str(",duration,");
+                field(out, &c.a);
+                out.push(',');
+                field(out, &c.b);
+            } else {
+                out.push_str(",forever,,");
+            }
+        }
+        None => out.push_str(",,,,"),
+    }
+    out.push(',');
+    field(out, &it.name);
+    out.push(',');
+    field(out, path);
+    out.push(',');
+    match context {
+        Some(c) => {
+            if c.dims.len() > 0 {
+                let mut dims = String::new();
+                super::dims_object(&mut dims, &c.dims);
+                field(out, &dims);
+            }
+        }
+        None => {}
+    }
+    if it.is_tuple {
+        out.push_str(",tuple,,,,,,,,,\n");
+        return;
+    }
+    out.push_str(if it.numeric { ",numeric," } else { ",text," });
+    if it.nil {
+        out.push_str("true");
+    }
+    out.push(',');
+    field(out, &row.unit);
+    out.push(',');
+    if it.numeric && it.has_decimals {
+        field(out, &it.decimals);
+    }
+    out.push(',');
+    if it.numeric && it.has_precision {
+        field(out, &it.precision);
+    }
+    out.push(',');
+    if it.numeric {
+        out.push_str(&row.value);
+        out.push_str(",,");
+    } else {
+        out.push(',');
+        field(out, &row.value);
+        out.push(',');
+        field(out, &row.lang);
+    }
+    out.push(',');
+    out.push_str(mark_name(row.mark));
+    out.push(',');
+    out.push_str(row.fault);
+    out.push('\n');
+}
+
+/// En post i JSON, med samma fält som kolumnerna i CSV. Ett fält utan värde är null.
+fn json_row(out: &mut String, id: &str, name: &str, seq: usize, doc: &Doc, row: &Row, path: &str) {
+    let it = &doc.items[row.k];
+    out.push_str("{\"package\":");
+    super::json_string(out, id);
+    out.push_str(",\"document\":");
+    super::json_string(out, name);
+    member(out, "target", &it.target);
+    out.push_str(",\"seq\":");
+    out.push_str(&seq.to_string());
+    let context = if it.is_tuple { None } else { doc.contexts.get(&it.context) };
+    match context {
+        Some(c) => {
+            out.push_str(",\"entity_scheme\":");
+            super::json_string(out, &c.scheme);
+            out.push_str(",\"entity_id\":");
+            super::json_string(out, &c.ident);
+            if c.kind == 1 {
+                out.push_str(",\"period_type\":\"instant\",\"period_start\":null,\"period_end\":");
+                super::json_string(out, &c.a);
+            } else if c.kind == 2 {
+                out.push_str(",\"period_type\":\"duration\",\"period_start\":");
+                super::json_string(out, &c.a);
+                out.push_str(",\"period_end\":");
+                super::json_string(out, &c.b);
+            } else {
+                out.push_str(",\"period_type\":\"forever\",\"period_start\":null,\"period_end\":null");
+            }
+        }
+        None => out.push_str(
+            ",\"entity_scheme\":null,\"entity_id\":null,\"period_type\":null,\"period_start\":null,\"period_end\":null",
+        ),
+    }
+    out.push_str(",\"concept\":");
+    super::json_string(out, &it.name);
+    out.push_str(",\"tuple\":");
+    out.push_str(if path.len() > 0 { path } else { "null" });
+    out.push_str(",\"dimensions\":");
+    match context {
+        Some(c) => {
+            if c.dims.len() > 0 {
+                super::dims_object(out, &c.dims);
+            } else {
+                out.push_str("null");
+            }
+        }
+        None => out.push_str("null"),
+    }
+    out.push_str(if it.is_tuple {
+        ",\"type\":\"tuple\""
+    } else if it.numeric {
+        ",\"type\":\"numeric\""
+    } else {
+        ",\"type\":\"text\""
+    });
+    out.push_str(if it.nil { ",\"nil\":true" } else { ",\"nil\":false" });
+    member(out, "unit", &row.unit);
+    member(out, "decimals", if it.numeric && it.has_decimals { &it.decimals } else { "" });
+    member(out, "precision", if it.numeric && it.has_precision { &it.precision } else { "" });
+    member(out, "value", if it.numeric { &row.value } else { "" });
+    out.push_str(",\"text\":");
+    if it.numeric || it.is_tuple || it.nil || row.fault != "" {
+        out.push_str("null");
+    } else {
+        super::json_string(out, &row.value);
+    }
+    member(out, "lang", &row.lang);
+    member(out, "duplicate", mark_name(row.mark));
+    member(out, "error", row.fault);
+    out.push('}');
+}
+
+/// Ett dokuments poster, och dess del i summorna.
+fn document_rows(out: &mut String, format: u8, id: &str, name: &str, doc: &Doc, text: &str, totals: &mut Totals) {
+    let mut unused: Vec<super::Problem> = Vec::new();
+    let tree = super::build_tree(doc, &mut unused);
+    let mut rows: Vec<Row> = Vec::new();
+    let mut paths: Vec<String> = Vec::new();
+    paths.push(String::new());
+    let top: Vec<(String, usize)> = Vec::new();
+    collect(&mut rows, &mut paths, doc, &tree, &tree.top, &top, 0, 0);
+    mark_rows(&mut rows, &paths, doc, &tree, text, totals);
+    for r in 0..rows.len() {
+        let path = &paths[rows[r].path];
+        if format == CSV {
+            csv_row(out, id, name, r + 1, doc, &rows[r], path);
+        } else {
+            // I ett JSON-dokument står ett komma före varje post; det första tas bort när dokumentet skrivs.
+            if format == JSON {
+                out.push_str(",\n");
+            }
+            json_row(out, id, name, r + 1, doc, &rows[r], path);
+            if format == NDJSON {
+                out.push('\n');
+            }
+        }
+    }
+}
+
+/// En fil som inte gick att läsa: källan, dokumentet i den, felkoden och vad som var fel.
+struct Failure {
+    id: String,
+    name: String,
+    code: &'static str,
+    about: String,
+}
+
+/// Buffertar som följer med från paket till paket: paketets byte, ett uppackat dokument och dess text.
+struct Scratch {
+    bytes: Vec<u8>,
+    plain: Vec<u8>,
+    text: String,
+    crc: Vec<u32>,
+}
+
+fn scratch() -> Scratch {
+    Scratch { bytes: Vec::new(), plain: Vec::new(), text: String::new(), crc: zip::crc_tables() }
+}
+
+/// Det en omgång paket gav: posterna, felen och summorna.
+struct Batch {
+    index: usize,
+    out: String,
+    failures: Vec<Failure>,
+    totals: Totals,
+}
+
+fn read_file(path: &str, bytes: &mut Vec<u8>) -> bool {
+    bytes.clear();
+    match fs::File::open(path) {
+        Ok(mut f) => f.read_to_end(bytes).is_ok(),
+        Err(_) => false,
+    }
+}
+
+fn fail(batch: &mut Batch, id: &str, name: &str, code: &'static str, about: &str) {
+    batch.failures.push(Failure { id: id.to_string(), name: name.to_string(), code, about: about.to_string() });
+}
+
+/// Ett dokuments text blir poster, eller ett fel. Ett trasigt dokument utan Inline XBRL ger varken eller.
+fn document(batch: &mut Batch, format: u8, id: &str, name: &str, text: &str) -> bool {
+    let mut doc = super::new_doc(false);
+    let mut unused: Vec<super::Problem> = Vec::new();
+    match super::parse(&mut doc, &mut unused, text, 0) {
+        Ok(_) => {
+            if super::outweighs(&doc, text.len()) {
+                fail(batch, id, name, "TooLarge", "the document's facts are more than sixteen times its own size");
+                return false;
+            }
+            document_rows(&mut batch.out, format, id, name, &doc, text, &mut batch.totals);
+            true
+        }
+        Err(why) => {
+            // Ett dokument som inte nämner Inline XBRL:s namnrymd kan inte bära fakta. SEC:s paket har bilagor i
+            // vanlig HTML bredvid rapporten; de är inga fel, och Arelle läser dem också utan fakta.
+            if !text.contains(super::IX11) && !text.contains(super::IX10) {
+                return true;
+            }
+            fail(batch, id, name, "BadXml", &why);
+            false
+        }
+    }
+}
+
+/// En källas poster och fel: ett paket med dokument i, eller ett dokument för sig.
+fn source(path: &str, format: u8, scratch: &mut Scratch, batch: &mut Batch) {
+    let base = super::base_name(path);
+    let id = match base.rfind('.') {
+        Some(p) => &base[..p],
+        None => base,
+    };
+    batch.totals.sources += 1;
+    let before = batch.failures.len();
+    if !read_file(path, &mut scratch.bytes) {
+        fail(batch, id, "", "Unreadable", "the file cannot be read from disk");
+    } else if !base.to_lowercase().ends_with(".zip") {
+        match super::other_text(&scratch.bytes) {
+            Ok(Some(text)) => {
+                document(batch, format, id, base, &text);
+                if batch.failures.len() > before {
+                    batch.totals.failed += 1;
+                }
+                return;
+            }
+            Ok(None) => {}
+            Err(f) => {
+                fail(batch, id, base, f.0, &f.1);
+                batch.totals.failed += 1;
+                return;
+            }
+        }
+        match std::str::from_utf8(&scratch.bytes) {
+            Ok(whole) => {
+                let s = if whole.starts_with("\u{FEFF}") { &whole[3..] } else { whole };
+                if s.as_bytes().contains(&b'\r') {
+                    let text = super::line_ends(s);
+                    document(batch, format, id, base, &text);
+                } else {
+                    document(batch, format, id, base, s);
+                }
+            }
+            Err(_) => fail(batch, id, base, "NotUtf8", "the document is not text in UTF-8 or another encoding the reader knows"),
+        }
+    } else {
+        match zip::documents(&scratch.bytes) {
+            Ok(docs) => {
+                if docs.len() == 0 {
+                    fail(batch, id, "", "NoDocuments", "the package has no document (.xhtml, .html or .htm)");
+                }
+                for d in docs.iter() {
+                    match zip::document_text(&scratch.bytes, d, &scratch.crc, &mut scratch.plain, &mut scratch.text) {
+                        Ok(text) => {
+                            document(batch, format, id, &d.name, text);
+                        }
+                        Err(f) => fail(batch, id, &d.name, f.code, &f.about),
+                    }
+                }
+            }
+            Err(f) => fail(batch, id, "", f.code, &f.about),
+        }
+    }
+    if batch.failures.len() > before {
+        batch.totals.failed += 1;
+    }
+}
+
+fn run_batch(list: &Vec<String>, index: usize, format: u8, scratch: &mut Scratch) -> Batch {
+    let mut batch = Batch { index, out: String::new(), failures: Vec::new(), totals: totals() };
+    let from = index * BATCH;
+    let to = if from + BATCH < list.len() { from + BATCH } else { list.len() };
+    for k in from..to {
+        source(&list[k], format, scratch, &mut batch);
+    }
+    batch
+}
+
+/// En tråds arbete: nästa omgång tills listan är slut. Den väntar när den ligger för långt före den som skrivs,
+/// så att färdiga omgångar inte samlas i minnet.
+fn work(list: &Vec<String>, format: u8, next: &AtomicUsize, written: &AtomicUsize, done: mpsc::SyncSender<Batch>) {
+    let mut scratch = scratch();
+    loop {
+        let index = next.fetch_add(1, Ordering::SeqCst);
+        if index * BATCH >= list.len() {
+            return;
+        }
+        while index > written.load(Ordering::SeqCst) + AHEAD {
+            thread::sleep(Duration::from_millis(1));
+        }
+        if done.send(run_batch(list, index, format, &mut scratch)).is_err() {
+            return;
+        }
+    }
+}
+
+fn stop(path: &str, what: &str) -> ! {
+    eprintln!("brill: {}: {}", path, what);
+    process::exit(2);
+}
+
+fn is_source(name: &str) -> bool {
+    let low = name.to_lowercase();
+    low.ends_with(".zip") || low.ends_with(".xhtml") || low.ends_with(".html") || low.ends_with(".htm")
+}
+
+/// Källorna bakom ett argument: ett paket eller dokument, en mapp med sådana (i namnordning) eller en lista med en
+/// sökväg per rad.
+fn sources(arg: &str, list: &mut Vec<String>) {
+    if is_source(arg) {
+        list.push(arg.to_string());
+        return;
+    }
+    match fs::read_dir(arg) {
+        Ok(dir) => {
+            let mut names: Vec<String> = Vec::new();
+            for entry in dir {
+                match entry {
+                    Ok(e) => {
+                        let name = e.file_name().to_string_lossy().to_string();
+                        if is_source(&name) {
+                            names.push(name);
+                        }
+                    }
+                    Err(_) => stop(arg, "the directory cannot be read"),
+                }
+            }
+            names.sort();
+            for name in names.iter() {
+                let mut path = arg.to_string();
+                if !path.ends_with("/") {
+                    path.push('/');
+                }
+                path.push_str(name);
+                list.push(path);
+            }
+        }
+        Err(_) => match fs::read_to_string(arg) {
+            Ok(text) => {
+                for line in text.lines() {
+                    let path = line.trim();
+                    if path.len() > 0 {
+                        list.push(path.to_string());
+                    }
+                }
+            }
+            Err(_) => stop(arg, "is neither a package, a document, a directory nor a list"),
+        },
+    }
+}
+
+/// Dit posterna går: en fil, eller standard ut.
+enum Sink {
+    File(fs::File),
+    Stdout,
+    Nowhere,
+}
+
+fn open_sink(path: &str) -> Sink {
+    if path == "-" {
+        return Sink::Stdout;
+    }
+    if path == "" {
+        return Sink::Nowhere;
+    }
+    match fs::File::create(path) {
+        Ok(f) => Sink::File(f),
+        Err(_) => stop(path, "cannot be written"),
+    }
+}
+
+fn put(sink: &mut Sink, path: &str, bytes: &[u8]) {
+    let ok = match sink {
+        Sink::File(f) => f.write_all(bytes).is_ok(),
+        Sink::Stdout => std::io::stdout().write_all(bytes).is_ok(),
+        Sink::Nowhere => true,
+    };
+    if !ok && path == "-" {
+        // Mottagaren har slutat läsa (som i brill ... | head): det är inget fel.
+        process::exit(0);
+    }
+    if !ok {
+        stop(path, "cannot be written");
+    }
+}
+
+struct Options {
+    format: u8,
+    output: String,
+    errors: String,
+    report: String,
+    jobs: usize,
+    quiet: bool,
+}
+
+fn options(args: &Vec<String>, list: &mut Vec<String>) -> Options {
+    let mut o = Options { format: CSV, output: "-".to_string(), errors: String::new(), report: String::new(), jobs: 0, quiet: false };
+    let mut k = 2;
+    while k < args.len() {
+        let a = &args[k][..];
+        let takes = a == "-f" || a == "--format" || a == "-o" || a == "--output" || a == "-e" || a == "--errors"
+            || a == "-r" || a == "--report" || a == "-j" || a == "--jobs";
+        if takes && k + 1 >= args.len() {
+            stop(a, "needs a value");
+        }
+        if a == "-f" || a == "--format" {
+            let v = &args[k + 1][..];
+            o.format = if v == "csv" {
+                CSV
+            } else if v == "ndjson" {
+                NDJSON
+            } else if v == "json" {
+                JSON
+            } else {
+                stop(v, "is not a format: use csv, ndjson or json")
+            };
+        } else if a == "-o" || a == "--output" {
+            o.output = args[k + 1].clone();
+        } else if a == "-e" || a == "--errors" {
+            o.errors = args[k + 1].clone();
+        } else if a == "-r" || a == "--report" {
+            o.report = args[k + 1].clone();
+        } else if a == "-j" || a == "--jobs" {
+            o.jobs = match args[k + 1].parse::<usize>() {
+                Ok(n) => {
+                    if n >= 1 && n <= 1024 {
+                        n
+                    } else {
+                        stop(&args[k + 1], "is not a number of jobs between 1 and 1024")
+                    }
+                }
+                Err(_) => stop(&args[k + 1], "is not a number of jobs between 1 and 1024"),
+            };
+        } else if a == "-q" || a == "--quiet" {
+            o.quiet = true;
+        } else if a.starts_with("-") && a.len() > 1 {
+            stop(a, "is not an option: see brill --help");
+        } else {
+            sources(a, list);
+        }
+        k += if takes { 2 } else { 1 };
+    }
+    if o.jobs == 0 {
+        o.jobs = match thread::available_parallelism() {
+            Ok(n) => n.get(),
+            Err(_) => 1,
+        };
+    }
+    o
+}
+
+fn count(codes: &mut Vec<(String, u64)>, code: &str) {
+    for c in codes.iter_mut() {
+        if c.0 == code {
+            c.1 += 1;
+            return;
+        }
+    }
+    codes.push((code.to_string(), 1));
+}
+
+/// Det som skrivs medan körningen går: posterna i omgångarnas ordning, felen och summorna.
+struct Writer {
+    format: u8,
+    output: String,
+    errors: String,
+    rows: Sink,
+    faults: Sink,
+    any_row: bool,
+    totals: Totals,
+    codes: Vec<(String, u64)>,
+    listed: Vec<Failure>,
+    quiet: bool,
+}
+
+fn take(w: &mut Writer, batch: Batch) {
+    let mut out = &batch.out[..];
+    if w.format == JSON && !w.any_row && out.len() > 0 {
+        out = &out[2..];
+    }
+    if out.len() > 0 {
+        w.any_row = true;
+        put(&mut w.rows, &w.output, out.as_bytes());
+    }
+    let mut faults = String::new();
+    for f in batch.failures {
+        field(&mut faults, &f.id);
+        faults.push(',');
+        field(&mut faults, &f.name);
+        faults.push(',');
+        faults.push_str(f.code);
+        faults.push(',');
+        field(&mut faults, &f.about);
+        faults.push('\n');
+        count(&mut w.codes, f.code);
+        if w.listed.len() < LISTED {
+            w.listed.push(f);
+        }
+    }
+    put(&mut w.faults, &w.errors, faults.as_bytes());
+    let before = w.totals.sources / 50000;
+    add_totals(&mut w.totals, &batch.totals);
+    if !w.quiet && w.totals.sources / 50000 > before {
+        eprintln!("brill: {} sources read", w.totals.sources);
+    }
+}
+
+fn pair(out: &mut String, key: &str, value: u64, last: bool) {
+    out.push('"');
+    out.push_str(key);
+    out.push_str("\": ");
+    out.push_str(&value.to_string());
+    if !last {
+        out.push_str(", ");
+    }
+}
+
+fn group_json(out: &mut String, key: &str, g: &Group) {
+    out.push_str("    \"");
+    out.push_str(key);
+    out.push_str("\": {");
+    pair(out, "facts", g.facts, false);
+    pair(out, "rows", g.rows, false);
+    pair(out, "documents", g.documents, true);
+}
+
+/// Kvalitetsrapporten: vad som lästes, vad som inte gick, och vilka fakta som står flera gånger.
+fn report(w: &Writer) -> String {
+    let t = &w.totals;
+    let mut errors: u64 = 0;
+    for c in w.codes.iter() {
+        errors += c.1;
+    }
+    let mut out = String::new();
+    out.push_str("{\n  \"tool\": \"brill 0.2.0\",\n  \"sources\": {");
+    pair(&mut out, "read", t.sources, false);
+    pair(&mut out, "with_errors", t.failed, false);
+    pair(&mut out, "documents", t.documents, true);
+    out.push_str("},\n  \"facts\": {");
+    pair(&mut out, "total", t.facts, false);
+    pair(&mut out, "numeric", t.numeric, false);
+    pair(&mut out, "text", t.text, false);
+    pair(&mut out, "tuples", t.tuples, false);
+    pair(&mut out, "nil", t.nil, true);
+    out.push_str("},\n  \"errors\": {\n    ");
+    pair(&mut out, "total", errors, false);
+    out.push_str("\"by_code\": {");
+    for k in 0..w.codes.len() {
+        pair(&mut out, &w.codes[k].0, w.codes[k].1, k + 1 == w.codes.len());
+    }
+    out.push_str("},\n    \"first\": [");
+    for k in 0..w.listed.len() {
+        let f = &w.listed[k];
+        out.push_str(if k == 0 { "\n      {\"package\": " } else { ",\n      {\"package\": " });
+        super::json_string(&mut out, &f.id);
+        out.push_str(", \"document\": ");
+        super::json_string(&mut out, &f.name);
+        out.push_str(", \"code\": \"");
+        out.push_str(f.code);
+        out.push_str("\", \"message\": ");
+        super::json_string(&mut out, &f.about);
+        out.push('}');
+    }
+    out.push_str(if w.listed.len() > 0 { "\n    ]\n  },\n" } else { "]\n  },\n" });
+    out.push_str("  \"values_not_read\": {");
+    pair(&mut out, "total", t.undefined + t.invalid + t.unsupported, false);
+    pair(&mut out, "FormatUndefined", t.undefined, false);
+    pair(&mut out, "InvalidDataType", t.invalid, false);
+    pair(&mut out, "Unsupported", t.unsupported, true);
+    out.push_str("},\n  \"duplicates\": {\n");
+    group_json(&mut out, "equal", &t.equal);
+    out.push_str("},\n");
+    group_json(&mut out, "rounded", &t.rounded);
+    out.push_str("},\n");
+    group_json(&mut out, "conflicting", &t.conflicting);
+    out.push_str(", ");
+    pair(&mut out, "numeric_facts", t.conflicting_numbers, false);
+    pair(&mut out, "text_facts", t.conflicting_texts, true);
+    out.push_str("}\n  }\n}");
+    out
+}
+
+/// brill extract [options] <source>...
+pub fn run(args: &Vec<String>) {
+    let mut list: Vec<String> = Vec::new();
+    let o = options(args, &mut list);
+    if list.len() == 0 {
+        stop("extract", "needs at least one source: see brill --help");
+    }
+    let mut w = Writer {
+        format: o.format,
+        output: o.output.clone(),
+        errors: o.errors.clone(),
+        rows: open_sink(&o.output),
+        faults: open_sink(&o.errors),
+        any_row: false,
+        totals: totals(),
+        codes: Vec::new(),
+        listed: Vec::new(),
+        quiet: o.quiet,
+    };
+    if o.format == CSV {
+        put(&mut w.rows, &w.output, HEADER.as_bytes());
+    } else if o.format == JSON {
+        put(&mut w.rows, &w.output, "{\"facts\":[\n".as_bytes());
+    }
+    put(&mut w.faults, &w.errors, FAULT_HEADER.as_bytes());
+
+    let batches = (list.len() + BATCH - 1) / BATCH;
+    let jobs = if o.jobs < batches { o.jobs } else { batches };
+    if jobs <= 1 {
+        let mut scratch = scratch();
+        for index in 0..batches {
+            let batch = run_batch(&list, index, o.format, &mut scratch);
+            take(&mut w, batch);
+        }
+    } else {
+        let next = AtomicUsize::new(0);
+        let written = AtomicUsize::new(0);
+        let format = o.format;
+        thread::scope(|s| {
+            let (done, results) = mpsc::sync_channel::<Batch>(jobs * 2);
+            for _ in 0..jobs {
+                let done = done.clone();
+                let list = &list;
+                let next = &next;
+                let written = &written;
+                s.spawn(move || work(list, format, next, written, done));
+            }
+            drop(done);
+            // Omgångarna kommer i den ordning de blir klara och skrivs i sin egen.
+            let mut waiting: HashMap<usize, Batch> = HashMap::new();
+            let mut want = 0;
+            for batch in results.iter() {
+                waiting.insert(batch.index, batch);
+                loop {
+                    match waiting.remove(&want) {
+                        Some(b) => {
+                            take(&mut w, b);
+                            want += 1;
+                            written.store(want, Ordering::SeqCst);
+                        }
+                        None => break,
+                    }
+                }
+            }
+        });
+    }
+
+    let text = report(&w);
+    if o.format == JSON {
+        let mut tail = String::new();
+        tail.push_str("\n],\n\"report\": ");
+        tail.push_str(&text);
+        tail.push_str("\n}\n");
+        put(&mut w.rows, &w.output, tail.as_bytes());
+    }
+    if o.report.len() > 0 {
+        let mut whole = text.clone();
+        whole.push('\n');
+        match fs::write(&o.report, whole) {
+            Ok(_) => {}
+            Err(_) => stop(&o.report, "cannot be written"),
+        }
+    }
+    let t = &w.totals;
+    if !o.quiet {
+        eprintln!("brill: {} sources, {} documents, {} facts", t.sources, t.documents, t.facts);
+        eprintln!(
+            "brill: {} sources with errors, {} values not read",
+            t.failed,
+            t.undefined + t.invalid + t.unsupported
+        );
+        eprintln!(
+            "brill: duplicate facts: {} equal, {} rounded, {} conflicting",
+            t.equal.facts, t.rounded.facts, t.conflicting.facts
+        );
+    }
+    if t.failed > 0 {
+        process::exit(1);
+    }
+}

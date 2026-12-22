@@ -1,0 +1,21 @@
+# Felkoder som betyder samma sak. Provsamlingen för Inline XBRL 1.1 väntar sig en felkod per ogiltigt fall. Där
+# specifikationen har ett eget namn på regeln (DuplicateId, TupleCycle ...) ger läsaren just det namnet, och då
+# behövs ingen rad här. Fall som bara bryter mot schemat har i provsamlingen koder ur XML Schema-kontrollen i
+# programmet som skrev provsamlingen (provsamlingen kallar dem nonStandardErrorCodes). Läsaren kontrollerar samma
+# regler för hand, utan en schemakontroll, och ger dem svenska namn. Raderna säger vilket svenskt namn som är
+# vilken regel i XML Schema (del 1, Validation Rules), och varför.
+#
+# En rad per par: provsamlingens kod, ett tabbsteg, läsarens kod, ett tabbsteg, skälet. scripts/conformance.py läser
+# filen: ett ogiltigt fall går igenom bara när varje väntad kod ges av läsaren, som den är eller genom en rad här,
+# och läsaren inte ger någon kod därutöver.
+xbrl.core.xml.SchemaValidationError.cvc-complex-type_3_2_2	AttributeNotAllowed	cvc-complex-type 3.2.2: elementet har ett attribut som dess typ inte tillåter. Läsaren har samma attributlistor per ix-element som schemat.
+xbrl.core.xml.SchemaValidationError.cvc-complex-type_4	AttributeMissing	cvc-complex-type 4: ett attribut som typen kräver saknas (name, contextRef, unitRef, id på fotnot, kontext och enhet).
+xbrl.core.xml.SchemaValidationError.cvc-complex-type_2_4_a	ElementNotAllowed	cvc-complex-type 2.4.a: ett barnelement som innehållsmodellen inte tillåter på den platsen.
+xbrl.core.xml.SchemaValidationError.cvc-complex-type_2_4_b	ElementMissing	cvc-complex-type 2.4.b: innehållet är inte fullständigt, ett barn som krävs saknas (tom ix:hidden, tom ix:references).
+xbrl.core.xml.SchemaValidationError.cvc-complex-type_2_4_d	ElementUnexpected	cvc-complex-type 2.4.d: ett barnelement kommer efter att innehållsmodellen är uppfylld (fel ordning i ix:header, ett andra ix:nonFraction i ett ix:nonFraction).
+xbrl.core.xml.SchemaValidationError.cvc-attribute_3	AttributeValueInvalid	cvc-attribute 3: attributets värde följer inte attributets typ. Schemakontrollen ger den koden tillsammans med koden för vad i typen som brast.
+xbrl.core.xml.SchemaValidationError.cvc-pattern-valid	AttributeValueInvalid	cvc-pattern-valid: värdet följer inte typens mönster (sign får bara vara -). Läsaren ger en kod för attributet, schemakontrollen två.
+xbrl.core.xml.SchemaValidationError.cvc-datatype-valid_1_2_1	AttributeValueInvalid	cvc-datatype-valid 1.2.1: värdet är inte ett tal av typens slag (order ska vara ett decimaltal). Läsaren ger en kod för attributet, schemakontrollen två.
+xbrl.core.xml.SchemaValidationError.cvc-complex-type_2_2	FractionPartInvalid	cvc-complex-type 2.2: ix:numerator och ix:denominator har enkelt innehåll, och det får inte ha barnelement eller bryta mot typen.
+xbrl.core.xml.SchemaValidationError.cvc-minLength-valid	FractionPartInvalid	cvc-minLength-valid: täljaren eller nämnaren är tom. Schemakontrollen ger den koden tillsammans med cvc-complex-type 2.2; läsaren ger en kod för båda.
+xbrl.core.xml.SchemaValidationError.cvc-minLength-valid	AttributeValueInvalid	cvc-minLength-valid: en lista av namn (class) är tom. Schemakontrollen ger den koden tillsammans med cvc-attribute 3; läsaren ger en kod för attributet.

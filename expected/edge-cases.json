@@ -1,0 +1,4801 @@
+{
+ "dokument": {
+  "ampersand-alone.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "AT and a  b and c"
+    }
+   ]
+  },
+  "ampersand-in-attribute.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "s",
+     "varde": "x"
+    }
+   ]
+  },
+  "ampersand-no-semicolon.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a  b  c"
+    }
+   ]
+  },
+  "ampersand-undeclared-in-attribute.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "sv",
+     "varde": "x"
+    }
+   ]
+  },
+  "attribute-values-with-spaces.htm": {
+   "fakta": [
+    {
+     "decimaler": " 0 ",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "namn": "{http://example.com/e}Revenue",
+     "tal": "12000"
+    }
+   ]
+  },
+  "base.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "bom-declares-latin1.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "bom-inside-text.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Sö﻿ner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "bom-no-declaration.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "bom-twice.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "bom.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "carriage-returns-only.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB,\n 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text\nline\n2"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "carriage-returns.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB,\n 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text\nline\n2"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "cdata.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Brackets",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "]]>]] > ]]>"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Empty",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": ""
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société <b>&amp; ]]> Söner AB"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold</b> &lt;i&gt;not markup&lt;/i&gt; &amp; text"
+    }
+   ]
+  },
+  "character-reference-surrogate.htm": {
+   "arelle_laste_inte": true
+  },
+  "character-references-broken.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "abcZZ;da;ea;fg;h"
+    }
+   ]
+  },
+  "character-references-control.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "abcd\u000be\ff\u001fg￾h\u0001i"
+    }
+   ]
+  },
+  "character-references-odd.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a<b>c\"d'e&fghAiX41;jAk"
+    }
+   ]
+  },
+  "character-references-out-of-range.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a�b�cdef"
+    }
+   ]
+  },
+  "character-references.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "123"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Attr",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "x"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société € 😀 😀 \ttab\nnl\rcr 􏿿"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<a href=\"x?a=1&amp;b=2\" title=\"<&quot;'>\">&lt;tag&gt; &amp;amp; &amp;</a>"
+    }
+   ]
+  },
+  "comment-after.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "comment-before.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "comments.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société AB"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold</b> text"
+    }
+   ]
+  },
+  "control-character-in-name.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Na�me",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "x"
+    }
+   ]
+  },
+  "control-character-in-number.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N3",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": null
+    }
+   ]
+  },
+  "control-characters.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "abcdefghi jkl"
+    }
+   ]
+  },
+  "declaration-single-quotes.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "doctype-html5.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "doctype-other-declarations.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "doctype-xhtml.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "ebcdic.htm": {
+   "arelle_laste_inte": true
+  },
+  "entities-declared-in-markup-amp.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a <b title=\"Company\">b</b> &amp; d"
+    }
+   ]
+  },
+  "entities-declared-in-markup.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a  <b title=\"Company\">b  c</b> d"
+    }
+   ]
+  },
+  "entities-declared.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Attr",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "x"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": " and  <"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Named",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "sv",
+     "varde": "y"
+    }
+   ]
+  },
+  "entities-not-names.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a1a;b-a;c d;e"
+    }
+   ]
+  },
+  "entities-undeclared-in-markup.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a  <b>b  c</b> AT d  e"
+    }
+   ]
+  },
+  "entities-undeclared-xhtml-doctype.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "ab "
+    }
+   ]
+  },
+  "entities-undeclared.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "ab      "
+    }
+   ]
+  },
+  "entity-billion-laughs-in-attribute.htm": {
+   "fakta": []
+  },
+  "entity-billion-laughs.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": ""
+    }
+   ]
+  },
+  "entity-case.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "x",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-declared-twice.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "first",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-external-in-attribute.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "sv",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-external-subset.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "x",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-external.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "[]"
+    }
+   ]
+  },
+  "entity-holds-a-fact.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "[]"
+    }
+   ]
+  },
+  "entity-in-cdata.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "[&a;][]"
+    }
+   ]
+  },
+  "entity-in-comment.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "xz",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-nested-deep.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "1111111111111111",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-nested.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "sv-SE",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-predefined-redeclared.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "[<][&]"
+    }
+   ]
+  },
+  "entity-public.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "[]"
+    }
+   ]
+  },
+  "entity-refers-to-itself-in-attribute.htm": {
+   "fakta": []
+  },
+  "entity-refers-to-itself.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "["
+    }
+   ]
+  },
+  "entity-single-quotes.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "it\"ssp  aced",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-unparsed.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "[]"
+    }
+   ]
+  },
+  "entity-value-ends-doctype.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "[]"
+    }
+   ]
+  },
+  "entity-with-markup-characters.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "s<&\"v",
+     "varde": "x"
+    }
+   ]
+  },
+  "entity-with-whitespace.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "sprak": "s\nv\tx  y",
+     "varde": "x"
+    }
+   ]
+  },
+  "latin1.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "latin2.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Sociětě Gěněrale & Söner AB, 5 < 6 E"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold ě</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "latin9.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Šöner Œuvre Ÿ ž AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "long-name.htm": {
+   "antal": 1,
+   "sha256": "80c21b703f88bdddcad60a8e5ae5254b0bbe5779b763a255e78e4267686544f8"
+  },
+  "long-text.htm": {
+   "antal": 3,
+   "sha256": "05b3697237729448759bfef54f45a903f21146d4f1140682555388a8038e23b8"
+  },
+  "many-facts.htm": {
+   "antal": 20000,
+   "sha256": "e22cf4cd255b40e7973dece9c7c3fd53ee64a1d136b873f7ec51c8f4afe29b4d"
+  },
+  "nested-1000.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "deep"
+    }
+   ]
+  },
+  "nested-255.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "deep"
+    }
+   ]
+  },
+  "nested-256.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "deep"
+    }
+   ]
+  },
+  "nested-257.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "deep"
+    }
+   ]
+  },
+  "nested-3000.htm": {
+   "fakta": []
+  },
+  "no-declaration.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "number-28-digits.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "9999999999999999999999999999"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "0.999999999999999999999999999"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "12.5"
+    }
+   ]
+  },
+  "number-30-digits.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": null
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1"
+    }
+   ]
+  },
+  "number-3000-digits.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "INF"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "INF"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1"
+    }
+   ]
+  },
+  "number-400-digits.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "INF"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": null
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1"
+    }
+   ]
+  },
+  "prefixes.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "12"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "n2"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/other}Other",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "o"
+    }
+   ]
+  },
+  "quotes-and-spacing.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société \"A\" 'B'"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Title",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "x"
+    }
+   ]
+  },
+  "registry-2008-ix10.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234567.89"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "-12000"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N3",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N4",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N5",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "0"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N6",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N7",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": null
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N8",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": null
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T3",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T4",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T5",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T6",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "(ixTransformValueError)"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T7",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "(ixTransformValueError)"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T8",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "--03-31"
+    }
+   ]
+  },
+  "registry-2008.htm": {
+   "fakta": [
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234567.89"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "-12000"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N3",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N4",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N5",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "0"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N6",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234.5"
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N7",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": null
+    },
+    {
+     "decimaler": "0",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}N8",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": null
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T0",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T1",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T2",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T3",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T4",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T5",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2026-03-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T6",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "(ixTransformValueError)"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T7",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "(ixTransformValueError)"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}T8",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "--03-31"
+    }
+   ]
+  },
+  "sec-formats.htm": {
+   "antal": 33,
+   "sha256": "858eafc61ae5047dafc961c04ab00a88b2b45ea771d21237201ac27c650d9b56"
+  },
+  "shift-jis.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Societe Generale & Soner AB, 5 < 6 円"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold e</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "space-before.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "text-after.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "unclosed-element.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "ab"
+    }
+   ]
+  },
+  "us-ascii-with-utf8.htm": {
+   "arelle_laste_inte": true
+  },
+  "us-ascii.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "utf16-be-no-bom.htm": {
+   "arelle_laste_inte": true
+  },
+  "utf16-be.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "utf16-declares-utf8.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "utf16-half-pair.htm": {
+   "arelle_laste_inte": true
+  },
+  "utf16-le.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "utf16-no-bom.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "utf16-no-declaration.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "utf16-odd-length.htm": {
+   "arelle_laste_inte": true
+  },
+  "utf16-outside-bmp.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "a😀b 𝔘"
+    }
+   ]
+  },
+  "utf32.htm": {
+   "fakta": [
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "(ixTransformValueError)"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "SociÃ꤀琀쎩 GÃ꤀渀쎩rale & SÃ똀渀攀爀 䄀䈀Ⰰ 㔀 ☀氀琀㬀 㘀 가㰀⼀椀砀㨀渀漀渀一甀洀攀爀椀挀㸀਀㰀椀砀㨀渀漀渀䘀爀愀挀琀椀漀渀 渀愀洀攀㴀∀攀㨀刀攀瘀攀渀甀攀∀ 挀漀渀琀攀砀琀刀攀昀㴀∀挀∀ 甀渀椀琀刀攀昀㴀∀攀甀爀∀ 搀攀挀椀洀愀氀猀㴀∀ⴀ㌀∀ 猀挀愀氀攀㴀∀㌀∀ 昀漀爀洀愀琀㴀∀椀砀琀㨀渀甀洀ⴀ搀漀琀ⴀ搀攀挀椀洀愀氀∀㸀㄀Ⰰ㈀㌀㐀⸀㔀㰀⼀椀砀㨀渀漀渀䘀爀愀挀琀椀漀渀㸀਀㰀椀砀㨀渀漀渀一甀洀攀爀椀挀 渀愀洀攀㴀∀攀㨀倀漀氀椀挀礀∀ 挀漀渀琀攀砀琀刀攀昀㴀∀挀∀ 攀猀挀愀瀀攀㴀∀琀爀甀攀∀㸀㰀戀㸀䈀漀氀搀 쎩"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "utf8-broken.htm": {
+   "arelle_laste_inte": true
+  },
+  "utf8-cut-at-end.htm": {
+   "arelle_laste_inte": true
+  },
+  "utf8-declares-utf16.htm": {
+   "arelle_laste_inte": true
+  },
+  "utf8-overlong.htm": {
+   "arelle_laste_inte": true
+  },
+  "utf8-with-latin1-bytes.htm": {
+   "arelle_laste_inte": true
+  },
+  "windows-1250.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Sociětě Gěněrale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold ě</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "windows-1252.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner “quoted” – ™ AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  },
+  "xml-1-1.htm": {
+   "fakta": [
+    {
+     "decimaler": "-3",
+     "enhet": {
+      "namnare": [],
+      "tal": [
+       "{http://www.xbrl.org/2003/iso4217}EUR"
+      ]
+     },
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Revenue",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "tal": "1234500"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Box",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "true"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Date",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "2025-12-31"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Name",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "Société Générale & Söner AB, 5 < 6 €"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}Policy",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "<b>Bold é</b> text<br/>line"
+    },
+    {
+     "foretag": [
+      "http://example.com/id",
+      "ID 1"
+     ],
+     "namn": "{http://example.com/e}State",
+     "period": {
+      "fran": "2025-01-01T00:00:00",
+      "slag": "tidsrymd",
+      "till": "2026-01-01T00:00:00"
+     },
+     "varde": "NY"
+    }
+   ]
+  }
+ },
+ "vad": "Arelles fakta (med SEC:s tillägg) för kantfallen i scripts/test_edge_cases.py. Skrivs med --create; ändra inte för hand."
+}

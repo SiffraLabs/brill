@@ -1,0 +1,5 @@
+# Svenska dokument i urvalen som mängdläget (brill set) inte läser, med felkoden och skälet. En rad per dokument:
+# namnet, ett tabbsteg, koden, ett tabbsteg, skälet. scripts/test_set_mode.py är grönt bara när just de här dokumenten,
+# och inga andra, får en anmärkning. Det vanliga läget läser alla dokument.
+0c543817-d493-4d98-9f2c-e0769773c604.xhtml	Unsupported	Kontextens segment har annat än dimensioner, och det kan läsaren inte bära med sig till måldokumentet.
+a5d10deb-589e-4b22-bb48-36e32d2f1ef0.xhtml	Unsupported	Kontextens segment har annat än dimensioner, och det kan läsaren inte bära med sig till måldokumentet.

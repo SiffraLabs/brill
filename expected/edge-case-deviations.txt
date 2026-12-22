@@ -1,0 +1,19 @@
+# Kantfall där läsaren med avsikt svarar annorlunda än Arelle: dokument, märket för läsarens svar och skälet.
+# Märket är de första tolv tecknen i sha256 för läsarens fakta och felkod (scripts/test_edge_cases.py skriver ut det
+# när det ändras). Fälten skiljs med tabbsteg. En rad som inte behövs gör provet rött.
+attribute-values-with-spaces.htm	7a5ec1d7b2e5	Blanktecken runt ett attributvärde (contextRef=" c "): XML Schema tar bort dem för de här typerna, så läsaren hittar kontexten och faktumet med namn inom blanktecken. Arelle jämför värdet som det står.
+character-reference-surrogate.htm	de211304927e	En teckenreferens till ett halvt teckenpar (&#xD83D;): Arelle avbryter med ett fel i Python och ger inga fakta. Läsaren skriver U+FFFD.
+entity-billion-laughs-in-attribute.htm	d5799b74637b	En entitet som växer till 200 000 tecken i ett attributvärde: Arelles tolk vägrar sätta in den och tappar hela dokumentet. Läsaren sätter in entiteter upp till 4 miljoner tecken och nekar dokumentet (BadXml) över det.
+entity-refers-to-itself.htm	96dd26c44848	En entitet som nämner sig själv, i löpande text: Arelle tappar resten av texten efter den. Läsaren tar bara bort entiteten, som den gör med alla entiteter i text.
+latin2.htm	b899e346d4af	Teckenkodningen ISO-8859-2: läsaren kan UTF-8, UTF-16, ISO-8859-1, ISO-8859-15 och Windows-1252 och nekar andra med NotUtf8 i stället för att gissa.
+nested-3000.htm	1bfef9806fed	Tre tusen element i varandra: Arelles tolk slutar läsa vid sitt djuptak och ger inga fakta. Läsaren har inget tak för djupet och läser faktumet.
+number-30-digits.htm	b2278fdb6f57	Tal med fler än 28 siffror: Arelle räknar med 28 siffrors noggrannhet (Pythons decimal) och avrundar eller tappar talet. Läsaren ger talet som det står.
+number-3000-digits.htm	2e588acbda23	Tal med fler än 28 siffror: Arelle avrundar eller svarar oändligt. Läsaren ger talet som det står.
+number-400-digits.htm	f6e3637537fb	Tal med fler än 28 siffror: Arelle avrundar eller svarar oändligt. Läsaren ger talet som det står.
+shift-jis.htm	b899e346d4af	Teckenkodningen Shift_JIS: läsaren nekar kodningar den inte kan med NotUtf8 i stället för att gissa.
+unclosed-element.htm	9c466d0b922b	Trasig XML (ett element som aldrig stängs): Arelle anmäler felet men läser vidare och räddar ett faktum. Läsaren nekar dokumentet med BadXml och ger inga fakta ur det.
+us-ascii-with-utf8.htm	991ad7ae4ebf	Deklarationen säger US-ASCII men texten är UTF-8: Arelle kan inte läsa filen. Läsaren läser den som UTF-8.
+utf16-be-no-bom.htm	991ad7ae4ebf	UTF-16 med stora änden först, utan märke (BOM) men med XML-deklaration: Arelle kan inte läsa filen. Läsaren känner igen deklarationen och läser den.
+utf32.htm	b899e346d4af	UTF-32: Arelle läser filen som UTF-16 och ger fakta med nonsenstext. Läsaren nekar den med NotUtf8.
+utf8-declares-utf16.htm	991ad7ae4ebf	Deklarationen säger UTF-16 men texten är UTF-8: Arelle kan inte läsa filen. Läsaren läser den som UTF-8.
+windows-1250.htm	b899e346d4af	Teckenkodningen Windows-1250: läsaren nekar kodningar den inte kan med NotUtf8 i stället för att gissa.

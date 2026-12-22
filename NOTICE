@@ -1,0 +1,8 @@
+brill
+Copyright 2026 Siffra Labs
+https://siffralabs.se/brill
+
+This product is built with Rattle (https://github.com/anthropics/rattle), and the released binary
+contains the parts of Rattle's standard library that the program reaches. Rattle is licensed under
+the Apache License 2.0. Its LICENSE and its NOTICE, which credits the work its library adapts, are
+shipped with every release archive in third_party/rattle/.

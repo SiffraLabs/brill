@@ -1,0 +1,375 @@
+// Talens kärna och regeln för dubbletter: rena funktioner utan IO, var och en med #[total]. Rattle bevisar då att de
+// aldrig avbryter sig (inget index utanför en lista, inget tal som inte ryms) och att de blir klara, för vilken
+// indata som helst. Skalningens plats för decimaltecknet har dessutom en ensures mot regeln i specs/Lib.antt.
+//
+// Kärnan arbetar på byte och aldrig med delsträngar: en delsträng kräver ett bevis för att snittet inte delar ett
+// tecken, och ett sådant bevis ger biblioteket inte. Texten som kommer hit är redan godkänd som tal när den skrivs
+// ut, så varje byte som kopieras är en siffra.
+
+use super::Item;
+
+/// Fler siffror än så i ett tal läser läsaren inte (en miljard). Gränsen gör att inget räknande kan gå över.
+const MOST: usize = 1073741824;
+
+#[total]
+fn is_digit(c: u8) -> bool {
+    c >= b'0' && c <= b'9'
+}
+
+/// Sant när platserna `from..to` finns, är minst en och alla är siffror.
+#[total]
+fn digits_in(b: &[u8], from: usize, to: usize) -> bool {
+    if from >= to || to > b.len() {
+        return false;
+    }
+    for i in from..to {
+        if !is_digit(b[i]) {
+            return false;
+        }
+    }
+    true
+}
+
+/// Var siffrorna börjar: efter ett inledande plus eller minus.
+#[total]
+fn after_sign(b: &[u8]) -> usize
+    ensures { (result ≤ 1) × (result ≤ length b.now) }
+{
+    if b.len() > 0 && (b[0] == b'-' || b[0] == b'+') { 1 } else { 0 }
+}
+
+/// Platsen för första `what` från `from`, eller längden om det inte finns något.
+#[total]
+fn first_from(b: &[u8], from: usize, what: u8) -> usize
+    ensures { (from ≤ length b.now → from ≤ result) × (result ≤ length b.now) }
+{
+    for i in from..b.len() {
+        if b[i] == what {
+            return i;
+        }
+    }
+    b.len()
+}
+
+/// Lägger platserna `from..to` sist i `out`, en byte som ett tecken.
+#[total]
+fn push_bytes(out: &mut String, b: &[u8], from: usize, to: usize) {
+    for i in from..to {
+        match b.get(i) {
+            Some(c) => out.push(*c as char),
+            None => {}
+        }
+    }
+}
+
+#[total]
+pub fn all_digits(s: &str) -> bool {
+    let b = s.as_bytes();
+    digits_in(b, 0, b.len())
+}
+
+#[total]
+pub fn is_integer(s: &str) -> bool {
+    let b = s.as_bytes();
+    digits_in(b, after_sign(b), b.len())
+}
+
+#[total]
+pub fn is_decimal(s: &str) -> bool {
+    let b = s.as_bytes();
+    let n = b.len();
+    let start = after_sign(b);
+    let dot = first_from(b, start, b'.');
+    if dot >= n {
+        return digits_in(b, start, n);
+    }
+    let whole = dot > start;
+    let frac = dot + 1 < n;
+    (whole || frac) && (!whole || digits_in(b, start, dot)) && (!frac || digits_in(b, dot + 1, n))
+}
+
+/// Siffror, punkt, siffror, med eller utan tecken först: formen ett tal har innan skalan.
+#[total]
+fn is_plain(b: &[u8]) -> bool {
+    let n = b.len();
+    let start = after_sign(b);
+    let dot = first_from(b, start, b'.');
+    if dot >= n {
+        return digits_in(b, start, n);
+    }
+    digits_in(b, start, dot) && digits_in(b, dot + 1, n)
+}
+
+/// Blanktecken i följd blir ett mellanslag, och inga i början eller slutet (XML Schemas collapse).
+#[total]
+pub fn collapse(s: &str) -> String {
+    let mut out = String::new();
+    let mut gap = false;
+    for c in s.chars() {
+        if c == ' ' || c == '\t' || c == '\n' || c == '\r' {
+            gap = true;
+        } else {
+            if gap && out.len() > 0 {
+                out.push(' ');
+            }
+            gap = false;
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// Skalans värde, där ingen skala är noll.
+#[total]
+pub fn scale_of(s: &str) -> i32 {
+    match s.parse::<i32>() {
+        Ok(v) => v,
+        Err(_) => 0,
+    }
+}
+
+/// Talet som det står i rapporten blir siffror med punkt, eller inget om det inte följer formatet.
+#[total]
+pub fn plain_number(raw: &str, format: &str) -> Option<String> {
+    let mut s = String::new();
+    if format == "numspacecomma" || format == "numcomma" {
+        for c in collapse(raw).chars() {
+            if c == ',' {
+                s.push('.');
+            } else if (c == ' ' || c == '\u{A0}') && format == "numspacecomma" {
+            } else {
+                s.push(c);
+            }
+        }
+    } else if format == "" {
+        s = raw.trim().to_string();
+    } else {
+        return None;
+    }
+    if is_plain(s.as_bytes()) { Some(s) } else { None }
+}
+
+/// Siffror, ett komma och siffror blir siffror med punkt (numcomma i registret från 2010).
+#[total]
+fn comma_number(s: &str) -> Option<String> {
+    let b = s.as_bytes();
+    let n = b.len();
+    let comma = first_from(b, 0, b',');
+    if comma >= n {
+        return if digits_in(b, 0, n) { Some(s.to_string()) } else { None };
+    }
+    if !digits_in(b, 0, comma) || !digits_in(b, comma + 1, n) {
+        return None;
+    }
+    let mut out = String::new();
+    push_bytes(&mut out, b, 0, comma);
+    out.push('.');
+    push_bytes(&mut out, b, comma + 1, n);
+    Some(out)
+}
+
+/// Siffror i grupper om tre med `sep` emellan och decimaler efter `dec`: 1.234.567,89 blir 1234567.89.
+#[total]
+fn grouped(s: &str, sep: u8, dec: u8) -> Option<String> {
+    let b = s.as_bytes();
+    let n = b.len();
+    let mut out = String::new();
+    // Först en till tre siffror.
+    let mut i = 0;
+    for k in 0..3 {
+        if k >= n || !is_digit(b[k]) {
+            break;
+        }
+        out.push(b[k] as char);
+        i = k + 1;
+    }
+    if i == 0 {
+        return None;
+    }
+    // Sedan grupper om avskiljare och tre siffror. Varje varv går fyra platser fram, så `n` varv räcker alltid.
+    for _ in 0..n {
+        if i >= n || b[i] != sep {
+            break;
+        }
+        if n - i <= 3 || !digits_in(b, i + 1, i + 4) {
+            return None;
+        }
+        push_bytes(&mut out, b, i + 1, i + 4);
+        i += 4;
+    }
+    if i < n && b[i] == dec {
+        if !digits_in(b, i + 1, n) {
+            return None;
+        }
+        out.push('.');
+        push_bytes(&mut out, b, i + 1, n);
+        i = n;
+    }
+    if i == n { Some(out) } else { None }
+}
+
+/// Sant för de sex talformaten i registret från 2010.
+#[total]
+pub fn is_number_format(name: &str) -> bool {
+    name == "numcomma"
+        || name == "numcommadot"
+        || name == "numdotcomma"
+        || name == "numspacecomma"
+        || name == "numspacedot"
+        || name == "numdash"
+}
+
+/// Texten efter ett talformat ur registret från 2010 blir siffror med punkt, eller inget om den inte följer formatet.
+/// `s` har blanktecknen hopslagna.
+#[total]
+pub fn format_number(name: &str, s: &str) -> Option<String> {
+    if name == "numcomma" {
+        comma_number(s)
+    } else if name == "numcommadot" {
+        grouped(s, b',', b'.')
+    } else if name == "numdotcomma" {
+        grouped(s, b'.', b',')
+    } else if name == "numspacecomma" {
+        grouped(s, b' ', b',')
+    } else if name == "numspacedot" {
+        grouped(s, b' ', b'.')
+    } else if name == "numdash" {
+        if s == "-" { Some("0".to_string()) } else { None }
+    } else {
+        None
+    }
+}
+
+/// Var decimaltecknet hamnar när ett tal med `whole` heltalssiffror och `frac` decimaler flyttas `scale` steg, och
+/// hur många nollor som då måste läggas till framför och efter: (nollor framför, siffror före tecknet, nollor
+/// efter). Regeln står i specs/Lib.antt, och bygget ger inget utlåtande om svaret inte följer den.
+#[total]
+fn layout(whole: usize, frac: usize, scale: i32) -> (usize, usize, usize)
+    requires { (whole ≤ 1073741824) × (frac ≤ 1073741824) × (pos 0 -ℤ pos 400 ≤ℤ scale) × (scale ≤ℤ pos 400) }
+    ensures { specs.Moved whole frac scale result.0 result.1 result.2 }
+{
+    let up: usize = if scale > 0 { scale as usize } else { 0 };
+    let down: usize = if scale < 0 { (0 - scale) as usize } else { 0 };
+    let front = if down > whole { down - whole } else { 0 };
+    let point = if down > whole { 0 } else { whole - down + up };
+    let digits = front + whole + frac;
+    let back = if point > digits { point - digits } else { 0 };
+    (front, point, back)
+}
+
+/// Tecknet på det färdiga talet: minus när precis ett av rapportens två tecken (sign och ett minus i texten) är
+/// satt, och aldrig på noll.
+#[total]
+fn minus(sign: bool, written: bool, zero: bool) -> bool
+    ensures { result ≡ specs.minus sign written zero }
+{
+    !zero && sign != written
+}
+
+/// Siffran på plats `j` i talet efter att nollorna lagts till: `front` nollor, heltalssiffrorna från `start`,
+/// decimalerna efter `dot`, och nollor därefter.
+#[total]
+fn digit_at(b: &[u8], start: usize, dot: usize, front: usize, whole: usize, j: usize) -> u8 {
+    if j < front {
+        return b'0';
+    }
+    let k = j - front;
+    let at = if k < whole { start.saturating_add(k) } else { dot.saturating_add(1).saturating_add(k - whole) };
+    match b.get(at) {
+        Some(c) => *c,
+        None => b'0',
+    }
+}
+
+/// Flyttar decimaltecknet `scale` steg, sätter tecknet och tar bort nollor som inte betyder något. Inget när
+/// skalan ligger utanför plus eller minus 400 eller talet har över en miljard siffror.
+#[total]
+pub fn scaled(plain: &str, scale: i32, negate: bool) -> Option<String> {
+    let b = plain.as_bytes();
+    let n = b.len();
+    if scale < -400 || scale > 400 || n > MOST {
+        return None;
+    }
+    let start = after_sign(b);
+    let written = n > 0 && b[0] == b'-';
+    let dot = first_from(b, start, b'.');
+    let whole = dot - start;
+    let frac = if dot < n { n - dot - 1 } else { 0 };
+    let (front, point, back) = layout(whole, frac, scale);
+    let total = front + whole + frac + back;
+    // Första siffran före tecknet som inte är noll, och platsen efter den sista efter tecknet.
+    let mut lo = point;
+    for j in 0..point {
+        if digit_at(b, start, dot, front, whole, j) != b'0' {
+            lo = j;
+            break;
+        }
+    }
+    let mut hi = point;
+    for j in point..total {
+        if digit_at(b, start, dot, front, whole, j) != b'0' {
+            hi = j + 1;
+        }
+    }
+    let mut out = String::new();
+    if minus(negate, written, lo == point && hi == point) {
+        out.push('-');
+    }
+    if lo == point {
+        out.push('0');
+    }
+    for j in lo..point {
+        out.push(digit_at(b, start, dot, front, whole, j) as char);
+    }
+    if hi > point {
+        out.push('.');
+    }
+    for j in point..hi {
+        out.push(digit_at(b, start, dot, front, whole, j) as char);
+    }
+    Some(out)
+}
+
+/// Noggrannheten som decimaler: INF eller ett heltal.
+#[total]
+pub fn decimals_ok(s: &str) -> bool {
+    s == "INF" || is_integer(s)
+}
+
+/// Noggrannheten som antal siffror: INF eller ett heltal utan tecken.
+#[total]
+pub fn precision_ok(s: &str) -> bool {
+    s == "INF" || all_digits(s)
+}
+
+/// Ett tal ska ha precis en noggrannhet. 0 när det stämmer, 1 när både decimals och precision står där, 2 när
+/// ingen gör det på ett tal som inte är nil.
+#[total]
+pub fn accuracy_fault(has_decimals: bool, has_precision: bool, nil: bool) -> u8
+    ensures { result ≡ specs.accuracy_fault has_decimals has_precision nil }
+{
+    if has_decimals && has_precision {
+        1
+    } else if !nil && !has_decimals && !has_precision {
+        2
+    } else {
+        0
+    }
+}
+
+/// Regeln för dubbletter: två fakta på samma plats är samma faktum skrivet två gånger bara när allt som avgör
+/// värdet är lika, med skalan jämförd som tal och texten med blanktecknen hopslagna.
+#[total]
+pub fn same_written(a: &Item, b: &Item) -> bool {
+    a.name == b.name
+        && a.is_tuple == b.is_tuple
+        && a.context == b.context
+        && a.unit == b.unit
+        && a.nil == b.nil
+        && a.decimals == b.decimals
+        && a.precision == b.precision
+        && a.negative == b.negative
+        && a.format == b.format
+        && scale_of(&a.scale) == scale_of(&b.scale)
+        && collapse(&a.text) == collapse(&b.text)
+}

@@ -1,0 +1,5 @@
+-- Varje mål som kärnans kontrakt lämnar prövas av Rattles standardtaktik. Det som den inte klarar står i
+-- Invariants.antt (slingornas mått) eller får ett eget bevis här.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

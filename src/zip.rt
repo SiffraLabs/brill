@@ -1,0 +1,563 @@
+// Zip-paketet läst direkt ur minnet: innehållsförteckningen, uppackningen (deflate, RFC 1951) och kontrollsumman
+// (CRC-32). Ingenting skrivs till disk och inget bibliotek används. Ett trasigt paket ger ett fel med kod, aldrig en
+// krasch: varje plats som läses är kontrollerad mot paketets längd först.
+
+#![dialect(Rust)]
+
+/// Ett dokument får packas upp till högst så här många byte. Det största i Siffras lager är 5 MB.
+const MAX_SIZE: usize = 1 << 30;
+/// Så mycket får ett pakets dokument vara tillsammans, uppackade.
+const MAX_TOTAL: usize = 1 << 32;
+/// Koder upp till så här många bitar slås upp i ett steg; längre läses bit för bit.
+const FAST: u32 = 10;
+
+pub struct Fault {
+    pub code: &'static str,
+    pub about: String,
+}
+
+fn fault(code: &'static str, about: &str) -> Fault {
+    Fault { code, about: about.to_string() }
+}
+
+/// En fil i paketet, ur innehållsförteckningen.
+pub struct Entry {
+    pub name: String,
+    method: usize,
+    flags: usize,
+    crc: u32,
+    packed: usize,
+    size: usize,
+    offset: usize,
+}
+
+fn u16_at(b: &[u8], i: usize) -> usize {
+    (b[i] as usize) | ((b[i + 1] as usize) << 8)
+}
+
+fn u32_at(b: &[u8], i: usize) -> usize {
+    u16_at(b, i) | (u16_at(b, i + 2) << 16)
+}
+
+/// Övre halvan av teckentabellen CP437, som zip använder för namn utan UTF-8-flaggan.
+const CP437: &str = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u{A0}";
+
+fn entry_name(bytes: &[u8], utf8: bool) -> String {
+    if utf8 {
+        return String::from_utf8_lossy(bytes).to_string();
+    }
+    let mut name = String::new();
+    for c in bytes.iter() {
+        if *c < 128 {
+            name.push(*c as char);
+        } else {
+            match CP437.chars().nth((*c - 128) as usize) {
+                Some(ch) => name.push(ch),
+                None => name.push('\u{FFFD}'),
+            }
+        }
+    }
+    name
+}
+
+/// Paketets filer i innehållsförteckningens ordning. Slutposten söks bakifrån, som i Pythons zipfile, och data
+/// som står före själva paketet flyttar alla platser lika mycket.
+fn entries(b: &[u8]) -> Result<Vec<Entry>, Fault> {
+    let n = b.len();
+    if n < 22 {
+        return Err(fault("BadZip", "the file is too short to be a zip package"));
+    }
+    let lowest = if n > 22 + 65535 { n - 22 - 65535 } else { 0 };
+    let mut at = n - 22;
+    loop {
+        if b[at] == 0x50 && b[at + 1] == 0x4b && b[at + 2] == 5 && b[at + 3] == 6 {
+            break;
+        }
+        if at == lowest {
+            return Err(fault("BadZip", "the package has no end of central directory record"));
+        }
+        at -= 1;
+    }
+    let count = u16_at(b, at + 10);
+    let cd_size = u32_at(b, at + 12);
+    let cd_offset = u32_at(b, at + 16);
+    if count == 0xFFFF || cd_size == 0xFFFF_FFFF || cd_offset == 0xFFFF_FFFF {
+        return Err(fault("Unsupported", "zip64"));
+    }
+    if cd_size > at || cd_offset > at - cd_size {
+        return Err(fault("BadZip", "the central directory lies outside the package"));
+    }
+    let cd_start = at - cd_size;
+    let shift = cd_start - cd_offset;
+    let mut list: Vec<Entry> = Vec::new();
+    let mut p = cd_start;
+    while p < at {
+        if p + 46 > at || u32_at(b, p) != 0x0201_4b50 {
+            return Err(fault("BadZip", "the central directory is corrupt"));
+        }
+        let flags = u16_at(b, p + 8);
+        let name_len = u16_at(b, p + 28);
+        let rest = u16_at(b, p + 30) + u16_at(b, p + 32);
+        if name_len > at - (p + 46) {
+            return Err(fault("BadZip", "a file name runs past the central directory"));
+        }
+        list.push(Entry {
+            name: entry_name(&b[p + 46..p + 46 + name_len], flags & 0x800 != 0),
+            method: u16_at(b, p + 10),
+            flags,
+            crc: u32_at(b, p + 16) as u32,
+            packed: u32_at(b, p + 20),
+            size: u32_at(b, p + 24),
+            offset: u32_at(b, p + 42) + shift,
+        });
+        p += 46 + name_len + rest;
+    }
+    Ok(list)
+}
+
+/// Åtta tabeller om 256 tal: kontrollsumman räknas åtta byte i taget.
+pub fn crc_tables() -> Vec<u32> {
+    let mut t: Vec<u32> = Vec::new();
+    for i in 0..256u32 {
+        let mut c = i;
+        for _ in 0..8 {
+            c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+        }
+        t.push(c);
+    }
+    for k in 1..8 {
+        for i in 0..256 {
+            let c = t[(k - 1) * 256 + i];
+            let next = t[(c & 0xFF) as usize] ^ (c >> 8);
+            t.push(next);
+        }
+    }
+    t
+}
+
+fn crc32(t: &Vec<u32>, data: &[u8]) -> u32 {
+    let mut c: u32 = 0xFFFF_FFFF;
+    let n = data.len();
+    let mut i = 0;
+    if t.len() < 2048 {
+        return 0;
+    }
+    while i + 8 <= n {
+        let a = c ^ ((data[i] as u32)
+            | ((data[i + 1] as u32) << 8)
+            | ((data[i + 2] as u32) << 16)
+            | ((data[i + 3] as u32) << 24));
+        c = t[1792 + (a & 0xFF) as usize]
+            ^ t[1536 + ((a >> 8) & 0xFF) as usize]
+            ^ t[1280 + ((a >> 16) & 0xFF) as usize]
+            ^ t[1024 + (a >> 24) as usize]
+            ^ t[768 + data[i + 4] as usize]
+            ^ t[512 + data[i + 5] as usize]
+            ^ t[256 + data[i + 6] as usize]
+            ^ t[data[i + 7] as usize];
+        i += 8;
+    }
+    while i < n {
+        c = t[((c ^ (data[i] as u32)) & 0xFF) as usize] ^ (c >> 8);
+        i += 1;
+    }
+    c ^ 0xFFFF_FFFF
+}
+
+/// Bitarna i den packade strömmen, lägsta biten först.
+struct Bits<'a> {
+    data: &'a [u8],
+    pos: usize,
+    buf: u64,
+    count: u32,
+}
+
+fn fill(s: &mut Bits) {
+    while s.count <= 56 && s.pos < s.data.len() {
+        s.buf |= (s.data[s.pos] as u64) << s.count;
+        s.pos += 1;
+        s.count += 8;
+    }
+}
+
+/// Nästa `n` bitar (högst 16), eller inget om strömmen är slut.
+fn take(s: &mut Bits, n: u32) -> Option<usize> {
+    if s.count < n {
+        fill(s);
+        if s.count < n {
+            return None;
+        }
+    }
+    let v = (s.buf & ((1u64 << n) - 1)) as usize;
+    s.buf >>= n;
+    s.count -= n;
+    Some(v)
+}
+
+/// En Huffmankod: antal koder per längd, symbolerna i kodordning och en tabell för de korta koderna, där varje
+/// plats bär symbolen gånger 16 plus kodens längd (0 är ingen kod).
+struct Huff {
+    fast: Vec<u16>,
+    count: [u16; 16],
+    symbol: Vec<u16>,
+}
+
+/// Bygger koden ur varje symbols längd (högst 15). Inget om längderna ger fler koder än som ryms.
+fn build(lengths: &[u8]) -> Option<Huff> {
+    let mut count = [0u16; 16];
+    for l in lengths.iter() {
+        count[(*l & 15) as usize] += 1;
+    }
+    count[0] = 0;
+    let mut left: i32 = 1;
+    for len in 1..16 {
+        left = left * 2 - count[len] as i32;
+        if left < 0 {
+            return None;
+        }
+    }
+    let mut offs = [0u16; 16];
+    for len in 1..15 {
+        offs[len + 1] = offs[len] + count[len];
+    }
+    let mut symbol: Vec<u16> = Vec::new();
+    symbol.resize(lengths.len(), 0);
+    for sym in 0..lengths.len() {
+        let l = (lengths[sym] & 15) as usize;
+        if l != 0 {
+            symbol[offs[l] as usize] = sym as u16;
+            offs[l] += 1;
+        }
+    }
+    let mut fast: Vec<u16> = Vec::new();
+    fast.resize(1 << FAST, 0);
+    let mut code: usize = 0;
+    let mut index = 0;
+    for len in 1..FAST + 1 {
+        for _ in 0..count[len as usize] {
+            let mut rev: usize = 0;
+            let mut c = code;
+            for _ in 0..len {
+                rev = (rev << 1) | (c & 1);
+                c >>= 1;
+            }
+            let entry = (symbol[index] << 4) | (len as u16);
+            while rev < (1 << FAST) {
+                fast[rev] = entry;
+                rev += 1 << len;
+            }
+            index += 1;
+            code += 1;
+        }
+        code <<= 1;
+    }
+    Some(Huff { fast, count, symbol })
+}
+
+fn decode(s: &mut Bits, h: &Huff) -> Option<usize> {
+    if s.count < 15 {
+        fill(s);
+    }
+    let entry = h.fast[(s.buf & ((1 << FAST) - 1)) as usize];
+    let short = (entry & 15) as u32;
+    if short != 0 {
+        if short > s.count {
+            return None;
+        }
+        s.buf >>= short;
+        s.count -= short;
+        return Some((entry >> 4) as usize);
+    }
+    let mut code: i32 = 0;
+    let mut first: i32 = 0;
+    let mut index: i32 = 0;
+    let mut buf = s.buf;
+    for len in 1..16u32 {
+        if len > s.count {
+            return None;
+        }
+        code |= (buf & 1) as i32;
+        buf >>= 1;
+        let c = h.count[len as usize] as i32;
+        if code - c < first {
+            let at = index + (code - first);
+            if at < 0 || at as usize >= h.symbol.len() {
+                return None;
+            }
+            s.buf >>= len;
+            s.count -= len;
+            return Some(h.symbol[at as usize] as usize);
+        }
+        index += c;
+        first = (first + c) * 2;
+        code *= 2;
+    }
+    None
+}
+
+const LENGTH_BASE: [usize; 29] =
+    [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+const LENGTH_EXTRA: [u32; 29] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+const DIST_BASE: [usize; 30] = [
+    1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145,
+    8193, 12289, 16385, 24577,
+];
+const DIST_EXTRA: [u32; 30] =
+    [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+const LENGTH_ORDER: [usize; 19] = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+/// De två koderna i ett block med egna koder (RFC 1951, avsnitt 3.2.7).
+fn dynamic_codes(s: &mut Bits) -> Option<(Huff, Huff)> {
+    let literals = take(s, 5)? + 257;
+    let distances = take(s, 5)? + 1;
+    let meta = take(s, 4)? + 4;
+    if literals > 286 || distances > 30 {
+        return None;
+    }
+    let mut meta_lengths = [0u8; 19];
+    for k in 0..meta {
+        meta_lengths[LENGTH_ORDER[k]] = take(s, 3)? as u8;
+    }
+    let meta_code = build(&meta_lengths)?;
+    let total = literals + distances;
+    let mut lengths = [0u8; 320];
+    let mut at = 0;
+    while at < total {
+        let sym = decode(s, &meta_code)?;
+        if sym < 16 {
+            lengths[at] = sym as u8;
+            at += 1;
+            continue;
+        }
+        let mut value = 0u8;
+        let repeat;
+        if sym == 16 {
+            if at == 0 {
+                return None;
+            }
+            value = lengths[at - 1];
+            repeat = 3 + take(s, 2)?;
+        } else if sym == 17 {
+            repeat = 3 + take(s, 3)?;
+        } else {
+            repeat = 11 + take(s, 7)?;
+        }
+        if at + repeat > total {
+            return None;
+        }
+        for _ in 0..repeat {
+            lengths[at] = value;
+            at += 1;
+        }
+    }
+    if lengths[256] == 0 {
+        return None;
+    }
+    let literal_code = build(&lengths[..literals])?;
+    let distance_code = build(&lengths[literals..total])?;
+    Some((literal_code, distance_code))
+}
+
+/// De fasta koderna (RFC 1951, avsnitt 3.2.6).
+fn fixed_codes() -> Option<(Huff, Huff)> {
+    let mut lengths = [8u8; 288];
+    for k in 144..256 {
+        lengths[k] = 9;
+    }
+    for k in 256..280 {
+        lengths[k] = 7;
+    }
+    let literal_code = build(&lengths)?;
+    let distance_code = build(&[5u8; 30])?;
+    Some((literal_code, distance_code))
+}
+
+/// Ett block med koder: tecken, och hänvisningar bakåt i det som redan är uppackat.
+fn coded_block(s: &mut Bits, out: &mut Vec<u8>, size: usize, codes: &(Huff, Huff)) -> Option<()> {
+    loop {
+        let sym = decode(s, &codes.0)?;
+        if sym < 256 {
+            if out.len() >= size {
+                return None;
+            }
+            out.push(sym as u8);
+            continue;
+        }
+        if sym == 256 {
+            return Some(());
+        }
+        let k = sym - 257;
+        if k >= 29 {
+            return None;
+        }
+        let len = LENGTH_BASE[k] + take(s, LENGTH_EXTRA[k])?;
+        let d = decode(s, &codes.1)?;
+        if d >= 30 {
+            return None;
+        }
+        let dist = DIST_BASE[d] + take(s, DIST_EXTRA[d])?;
+        let have = out.len();
+        if dist > have || len > size - have {
+            return None;
+        }
+        let start = have - dist;
+        if dist >= len {
+            out.extend_from_within(start..start + len);
+        } else {
+            for i in 0..len {
+                let v = out[start + i];
+                out.push(v);
+            }
+        }
+    }
+}
+
+/// Packar upp en deflate-ström som ska bli exakt `size` byte, till en tom buffert.
+fn inflate(data: &[u8], size: usize, out: &mut Vec<u8>) -> Option<()> {
+    let mut s = Bits { data, pos: 0, buf: 0, count: 0 };
+    out.reserve(size);
+    loop {
+        let last = take(&mut s, 1)?;
+        let kind = take(&mut s, 2)?;
+        if kind == 0 {
+            // Ett opackat block börjar på en hel byte; det som redan ligger i bitbufferten lämnas tillbaka.
+            let spill = s.count % 8;
+            s.buf >>= spill;
+            s.count -= spill;
+            let len = take(&mut s, 16)?;
+            let check = take(&mut s, 16)?;
+            if len ^ 0xFFFF != check {
+                return None;
+            }
+            let back = (s.count / 8) as usize;
+            if back > s.pos {
+                return None;
+            }
+            s.pos -= back;
+            s.buf = 0;
+            s.count = 0;
+            if len > data.len() - s.pos || len > size - out.len() {
+                return None;
+            }
+            out.extend_from_slice(&data[s.pos..s.pos + len]);
+            s.pos += len;
+        } else if kind == 1 {
+            let codes = fixed_codes()?;
+            coded_block(&mut s, out, size, &codes)?;
+        } else if kind == 2 {
+            let codes = dynamic_codes(&mut s)?;
+            coded_block(&mut s, out, size, &codes)?;
+        } else {
+            return None;
+        }
+        if last == 1 {
+            break;
+        }
+    }
+    if out.len() != size {
+        return None;
+    }
+    Some(())
+}
+
+/// En fils innehåll, uppackat till `out` och kontrollerat mot paketets kontrollsumma. Bufferten återanvänds
+/// mellan filerna, så att en lång körning inte ber om nytt minne för varje dokument.
+fn contents(b: &[u8], e: &Entry, crc: &Vec<u32>, out: &mut Vec<u8>) -> Result<(), Fault> {
+    let n = b.len();
+    out.clear();
+    if e.flags & 1 != 0 {
+        return Err(fault("Unsupported", "the file in the package is encrypted"));
+    }
+    if e.size > MAX_SIZE {
+        return Err(fault("TooLarge", "the document is larger than 1 GB unpacked"));
+    }
+    if e.offset > n || n - e.offset < 30 || u32_at(b, e.offset) != 0x0403_4b50 {
+        return Err(fault("BadZip", "the file's local header is missing from the package"));
+    }
+    let skip = 30 + u16_at(b, e.offset + 26) + u16_at(b, e.offset + 28);
+    if skip > n - e.offset || e.packed > n - e.offset - skip {
+        return Err(fault("BadZip", "the file's content runs past the package"));
+    }
+    let start = e.offset + skip;
+    let data = &b[start..start + e.packed];
+    if e.method == 0 {
+        if e.packed != e.size {
+            return Err(fault("BadZip", "a stored file has the wrong length"));
+        }
+        out.extend_from_slice(data);
+    } else if e.method == 8 {
+        match inflate(data, e.size, out) {
+            Some(_) => {}
+            None => return Err(fault("BadZip", "the file cannot be inflated")),
+        }
+    } else {
+        return Err(fault("Unsupported", "the file is compressed with a method other than deflate"));
+    }
+    if crc32(crc, out) != e.crc {
+        return Err(fault("ZipChecksum", "the content does not match the package's checksum"));
+    }
+    Ok(())
+}
+
+/// Ett dokuments text ur paketet, utan inledande märke (BOM) och med XML:s radslut. Texten ligger i `plain` som
+/// den packades upp, eller i `text` när radsluten behövde bytas; båda buffertarna återanvänds.
+pub fn document_text<'a>(
+    b: &[u8],
+    e: &Entry,
+    crc: &Vec<u32>,
+    plain: &'a mut Vec<u8>,
+    text: &'a mut String,
+) -> Result<&'a str, Fault> {
+    contents(b, e, crc, plain)?;
+    match super::other_text(plain) {
+        Ok(Some(t)) => {
+            text.clear();
+            text.push_str(&t);
+            return Ok(text);
+        }
+        Ok(None) => {}
+        Err(f) => return Err(fault(f.0, &f.1)),
+    }
+    let whole = match std::str::from_utf8(plain) {
+        Ok(t) => t,
+        Err(_) => return Err(fault("NotUtf8", "the document is not text in UTF-8 or another encoding the reader knows")),
+    };
+    let s = if whole.starts_with("\u{FEFF}") { &whole[3..] } else { whole };
+    if !s.as_bytes().contains(&b'\r') {
+        return Ok(s);
+    }
+    text.clear();
+    text.push_str(&super::line_ends(s));
+    Ok(text)
+}
+
+/// Paketets dokument i namnordning. Ordningen och urvalet är de som scripts/reference.py har.
+pub fn documents(b: &[u8]) -> Result<Vec<Entry>, Fault> {
+    let mut list = entries(b)?;
+    list.retain(|e| is_document(&e.name));
+    // Ett paket skrivet för att ta tid låter tusentals filer dela samma packade data, eller packar upp till
+    // hundratals gigabyte. Dokumenten får inte ligga i varandra, och inte bli mer än 4 GB tillsammans.
+    let mut total: usize = 0;
+    let mut spans: Vec<(usize, usize)> = Vec::new();
+    for e in list.iter() {
+        total += e.size;
+        spans.push((e.offset, e.packed));
+    }
+    if total > MAX_TOTAL {
+        return Err(fault("TooLarge", "the package's documents are larger than 4 GB unpacked"));
+    }
+    spans.sort();
+    for k in 1..spans.len() {
+        if spans[k].0 < spans[k - 1].0 + 30 + spans[k - 1].1 {
+            return Err(fault("BadZip", "two documents in the package share the same content"));
+        }
+    }
+    list.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(list)
+}
+
+/// Om filen är ett dokument: samma ändelser som scripts/reference.py läser.
+fn is_document(name: &str) -> bool {
+    let low = name.to_lowercase();
+    low.ends_with(".xhtml") || low.ends_with(".html") || low.ends_with(".htm")
+}
